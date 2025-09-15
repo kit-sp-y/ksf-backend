@@ -1,23 +1,23 @@
 package migration
 
 import (
-	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/models"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"gorm.io/gorm"
 )
 
 func DataSeed(db *gorm.DB) {
-	faculty := []models.Faculty{
-		{Name: "คณะวิทยาศาสตร์", FacultyCode: "D"},
-		{Name: "คณะวิศวกรรมศาสตร์", FacultyCode: "A"},
-		{Name: "คณะสถาปัตยกรรมศาสตร์", FacultyCode: "C"},
+	faculties := []models.Faculties{
+		{Name: "คณะวิทยาศาสตร์", FacultiesCode: "D"},
+		{Name: "คณะวิศวกรรมศาสตร์", FacultiesCode: "A"},
+		{Name: "คณะสถาปัตยกรรมศาสตร์", FacultiesCode: "C"},
 	}
-	db.Create(&faculty)
+	db.Create(&faculties)
 
 	departments := []models.Department{
-		{Name: "วิทยาการคอมพิวเตอร์", DepartmentCode: "D-14", FacultyID: &faculty[0].Id},
-		{Name: "วิศวะเครื่องกล", DepartmentCode: "A-01", FacultyID: &faculty[1].Id},
-		{Name: "ออกแบบภายใน", DepartmentCode: "C-11", FacultyID: &faculty[2].Id},
-		{Name: "เคมี", DepartmentCode: "D-12", FacultyID: &faculty[0].Id},
+		{Name: "วิทยาการคอมพิวเตอร์", DepartmentCode: "D-14", FacultiesID: &faculties[0].Id},
+		{Name: "วิศวะเครื่องกล", DepartmentCode: "A-01", FacultiesID: &faculties[1].Id},
+		{Name: "ออกแบบภายใน", DepartmentCode: "C-11", FacultiesID: &faculties[2].Id},
+		{Name: "เคมี", DepartmentCode: "D-12", FacultiesID: &faculties[0].Id},
 	}
 	db.Create(&departments)
 

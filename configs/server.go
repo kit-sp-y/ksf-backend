@@ -1,18 +1,25 @@
 package configs
 
 import (
-	"github.com/gofiber/fiber/v2"
-	"gorm.io/gorm"
+    "github.com/gofiber/fiber/v2"
+    "gorm.io/gorm"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/handlers"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/routes"
 )
 
 func SetupServer(db *gorm.DB) *fiber.App {
-	app := fiber.New()
+    app := fiber.New()
+    app.Get("/", func(c *fiber.Ctx) error {
+        return c.SendString("Hello, KSF Management Backend!")
+    })
 
-	app.Get("/", func(c *fiber.Ctx) error {
-		return c.SendString("Hello, KSF Management Backend!")
-	})
+    facultiesRepo := &repository.FacultiesRepository{DB: db}
+    facultiesService := &services.FacultiesService{Repo: facultiesRepo}
+    facultiesHandler := &handlers.FacultiesHandler{Service: facultiesService}
 
-	// สามารถเพิ่ม route อื่นๆ ได้ที่นี่
+    routes.RegisterFacultiesRoutes(app, facultiesHandler)
 
-	return app
+    return app
 }

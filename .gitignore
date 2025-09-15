@@ -3,7 +3,7 @@ node_modules/
 
 # Environment files
 .env
-
+tmp/
 # Log files
 *.log
 

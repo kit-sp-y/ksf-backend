@@ -14,6 +14,6 @@ type Department struct {
 	Name           string         `gorm:"unique;not null"`
 	DepartmentCode string         `gorm:"unique;not null"`
 
-	FacultyID *string
-	Faculty   *Faculty `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	FacultiesID *string
+	Faculties   *Faculties `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
 }
