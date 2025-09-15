@@ -1,7 +1,7 @@
 package migration
 
 import (
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/models"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internals/models"
     "gorm.io/gorm"
     "log"
 )
