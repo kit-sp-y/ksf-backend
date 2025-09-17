@@ -17,9 +17,12 @@ func (r *DepartmentRepository) GetAllDepartments() ([]models.Department, error) 
 	return departments, nil
 }
 
-func (r *DepartmentRepository) GetDepartmentByFacultiesId(facultyId string) ([]models.Department, error) {
+func (r *DepartmentRepository) GetDepartmentsByFacultiesId(facultyId string) ([]models.Department, error) {
 	var departments []models.Department
-	if err := r.DB.Where("faculties_id = ?", facultyId).Find(&departments).Error; err != nil {
+	if err := r.DB.
+		Select("id", "name", "department_code").
+		Where("faculties_id = ?", facultyId).
+		Find(&departments).Error; err != nil {
 		return nil, err
 	}
 	return departments, nil
