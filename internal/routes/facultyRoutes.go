@@ -5,7 +5,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-func RegisterFacultiesRoutes(app *fiber.App, facultiesHandler *handlers.FacultiesHandler) {
+func FacultiesRoutes(app *fiber.App, facultiesHandler *handlers.FacultiesHandler) {
 	faculties := app.Group("/api")
 	faculties.Get("/faculties", facultiesHandler.GetFaculties)
 

@@ -1,12 +1,12 @@
 package configs
 
 import (
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/handlers"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/routes"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
     "github.com/gofiber/fiber/v2"
     "gorm.io/gorm"
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/handlers"
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/routes"
 )
 
 func SetupServer(db *gorm.DB) *fiber.App {
@@ -15,11 +15,17 @@ func SetupServer(db *gorm.DB) *fiber.App {
         return c.SendString("Hello, KSF Management Backend!")
     })
 
+    // Faculties
     facultiesRepo := &repository.FacultiesRepository{DB: db}
     facultiesService := &services.FacultiesService{Repo: facultiesRepo}
     facultiesHandler := &handlers.FacultiesHandler{Service: facultiesService}
+    routes.FacultiesRoutes(app, facultiesHandler)
 
-    routes.RegisterFacultiesRoutes(app, facultiesHandler)
+    // Departments
+    departmentsRepo := &repository.DepartmentRepository{DB: db}
+    departmentsService := &services.DepartmentService{Repo: departmentsRepo}
+    departmentsHandler := &handlers.DepartmentsHandler{Service: departmentsService}
+    routes.DepartmentsRoutes(app, departmentsHandler)
 
     return app
 }
