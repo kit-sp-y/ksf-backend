@@ -3,6 +3,7 @@ package migration
 import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"gorm.io/gorm"
+	"golang.org/x/crypto/bcrypt"
 )
 
 func DataSeed(db *gorm.DB) {
@@ -34,6 +35,13 @@ func DataSeed(db *gorm.DB) {
 		{Name: "member ร้าน PeddingBooth", StudentID: "b6612222222", PasswordHash: "member1234", Role: models.Member, Email: "member.peddingbooth@gmail.com", PhoneNumber: "0988888888", Year: 1, DepartmentID: &departments[2].Id, StoreId: nil},
 		{Name: "member ร้าน NoBooth", StudentID: "b6613333333", PasswordHash: "member1234", Role: models.Member, Email: "member.nobooth@gmail.com", PhoneNumber: "0999999999", Year: 1, DepartmentID: &departments[2].Id, StoreId: nil},
 		{Name: "member ร้าน SuspendedStore", StudentID: "b6614444a4444", PasswordHash: "member1234", Role: models.Member, Email: "member.suspendedstore@gmail.com", PhoneNumber: "1000000000", Year: 1, DepartmentID: &departments[2].Id, StoreId: nil},
+	}
+	for i := range users {
+		temp_hash, err := bcrypt.GenerateFromPassword([]byte(users[i].PasswordHash), 14) 
+		if err != nil {
+			panic("Failed to hash password")
+		}
+		users[i].PasswordHash = string(temp_hash)
 	}
 	db.Create(&users)
 

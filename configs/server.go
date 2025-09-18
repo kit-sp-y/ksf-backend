@@ -19,7 +19,13 @@ func SetupServer(db *gorm.DB) *fiber.App {
     facultiesService := &services.FacultiesService{Repo: facultiesRepo}
     facultiesHandler := &handlers.FacultiesHandler{Service: facultiesService}
 
+    authRepo := &repository.UserRepository{DB: db}
+    authService := &services.AuthService{Repo: authRepo}
+    authHandler := &handlers.AuthHandler{Service: authService}
+
     routes.RegisterFacultiesRoutes(app, facultiesHandler)
+
+    routes.UserLoginRoutes(app, authHandler)
 
     return app
 }
