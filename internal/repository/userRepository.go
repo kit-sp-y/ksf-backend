@@ -11,7 +11,7 @@ type UserRepository struct {
 
 func (r *UserRepository) GetUsers() ([]models.User, error) {
 	var users []models.User
-	if err := r.DB.Select("Id", "StudentID", "Email", "Name", "Role", "ProfileImageURL", "PhoneNumber", "Year", "").Find(&users).Error; err != nil {
+	if err := r.DB.Select("Id", "StudentID", "Email", "Name", "Role", "ProfileImageURL", "PhoneNumber", "Year").Find(&users).Error; err != nil {
 		return nil, err
 	}
 	return users, nil

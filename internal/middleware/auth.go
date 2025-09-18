@@ -34,7 +34,7 @@ func AuthRequired(c *fiber.Ctx) error {
 		})
 	}
 
-	c.Locals("userID", claims["user_id"])
+	c.Locals("userID", claims["id"])
 	c.Locals("Role", claims["role"])
 	return c.Next()
 }
