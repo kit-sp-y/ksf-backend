@@ -45,14 +45,6 @@ func (s *service) Register(ctx context.Context, in *requests.RegisterRequest) er
 	if existPhoneNumber != nil {
 		return errors.New("phone number already exists")
 	}
-	
-	existName, err := s.repo.FindByName(ctx, in.Name)
-	if err != nil {
-		return err
-	}
-	if existName != nil {
-		return errors.New("name already exists")
-	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(in.PasswordHash), bcrypt.DefaultCost)
 

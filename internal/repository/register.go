@@ -15,7 +15,6 @@ type Repository interface {
 	FindByEmail(ctx context.Context, email string) (*responses.UserResponse, error)
 	FindByStudentID(ctx context.Context, studentID string) (*responses.UserResponse, error)
 	FindByPhoneNumber(ctx context.Context, phoneNumber string) (*responses.UserResponse, error)
-	FindByName(ctx context.Context, name string) (*responses.UserResponse, error)
 }
 
 type repository struct {
@@ -68,19 +67,6 @@ func (r *repository) FindByStudentID(ctx context.Context, studentID string) (*re
 func (r *repository) FindByPhoneNumber(ctx context.Context, phoneNumber string) (*responses.UserResponse, error) {
 	var user models.User
 	result := r.db.WithContext(ctx).Where("phone_number = ?", phoneNumber).First(&user)
-
-	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-		return nil, nil
-	}
-	if result.Error != nil {
-		return nil, result.Error
-	}
-	return mappers.ToUserResponse(&user), nil
-}
-
-func (r *repository) FindByName(ctx context.Context, name string) (*responses.UserResponse, error) {
-	var user models.User
-	result := r.db.WithContext(ctx).Where("name = ?", name).First(&user)
 
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return nil, nil

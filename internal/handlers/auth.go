@@ -2,12 +2,10 @@ package handlers
 
 import (
 	"context"
-	"errors"
 
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
 	user "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
-
 )
 
 type AuthHandler interface {
@@ -25,14 +23,13 @@ func NewAuthHandler(authService user.Service) AuthHandler {
 }
 
 func (h *authHandler) Register(ctx context.Context, req *requests.RegisterRequest) error {
-	if !utils.IsValidEmail(req.Email) {
-    return errors.New("invalid email format")
+	validationReq := utils.RegisterValidationRequest{
+		Email:       req.Email,
+		PhoneNumber: req.PhoneNumber,
+		StudentID:   req.StudentID,
 	}
-	if !utils.IsValidPhoneNumber(req.PhoneNumber) {
-    return errors.New("invalid phone number format")
-	}
-	if !utils.IsValidStudentID(req.StudentID) {
-    return errors.New("invalid student ID format")
+	if err := utils.ValidateRegisterRequest(validationReq); err != nil {
+		return err
 	}
 
 	err := h.authService.Register(ctx, req)
@@ -41,4 +38,3 @@ func (h *authHandler) Register(ctx context.Context, req *requests.RegisterReques
 	}
 	return nil
 }
-
