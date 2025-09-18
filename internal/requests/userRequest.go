@@ -1,5 +1,9 @@
 package requests
 
+type LoginRequest struct {
+	Email string `json:"email" binding:"required"`
+	Password string `json:"password" binding:"required"`
+}
 type RegisterRequest struct {
 	StudentID   string  `json:"student_id"`
 	Email       string  `json:"email"`

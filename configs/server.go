@@ -15,30 +15,24 @@ func SetupServer(db *gorm.DB) *fiber.App {
         return c.SendString("Hello, KSF Management Backend!")
     })
 
-    //Register Auth
-    authRepo := repository.NewRepository(db)
-    authService := services.NewService(authRepo)
+    // Auth (User Authentication)
+    authRepo := repository.NewUserRepository(db)
+    authService := services.NewAuthService(authRepo)
     authHandler := handlers.NewAuthHandler(authService)
-    routes.RegisterAuthRoutes(app, authHandler)
+    routes.AuthRoutes(app, authHandler)
+    routes.UserRoutes(app, authHandler)
 
     // Faculties
     facultiesRepo := &repository.FacultiesRepository{DB: db}
     facultiesService := &services.FacultiesService{Repo: facultiesRepo}
     facultiesHandler := &handlers.FacultiesHandler{Service: facultiesService}
     routes.FacultiesRoutes(app, facultiesHandler)
-
-    authRepo := &repository.UserRepository{DB: db}
-    authService := &services.AuthService{Repo: authRepo}
-    authHandler := &handlers.AuthHandler{Service: authService}
-    routes.UserLoginRoutes(app, authHandler)
     
     // Departments
     departmentsRepo := &repository.DepartmentRepository{DB: db}
     departmentsService := &services.DepartmentService{Repo: departmentsRepo}
     departmentsHandler := &handlers.DepartmentsHandler{Service: departmentsService}
     routes.DepartmentsRoutes(app, departmentsHandler)
-
-    
 
     return app
 }
