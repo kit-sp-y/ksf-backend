@@ -11,7 +11,7 @@ func ToUserResponse(user *models.User) *responses.UserResponse {
         return nil
     }
     return &responses.UserResponse{
-        ID:          user.Id,
+        Id:          user.Id,
         StudentID:   user.StudentID,
         Email:       user.Email,
         Name:        user.Name,
