@@ -2,11 +2,12 @@ package routes
 
 import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/handlers"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/middleware"
 	"github.com/gofiber/fiber/v2"
 )
 
 func StoreRoutes(app *fiber.App, storeHandler *handlers.StoreHandler) {
 	stores := app.Group("/api")
 	stores.Get("/stores-have-booth", storeHandler.GetStoresHaveBooth)
-	stores.Get("/stores-no-booth", storeHandler.GetStoresNoBooth)
+	stores.Get("/stores-no-booth", middleware.AuthRequired, middleware.AllRoles(), storeHandler.GetStoresNoBooth)
 }
