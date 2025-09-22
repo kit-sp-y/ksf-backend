@@ -1,14 +1,9 @@
 package responses
 
-type Status string
-const (
-    Free     Status = "free"
-    Pending  Status = "pending"
-    Approved Status = "approved"
-)
+import "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 
 type BoothResponse struct {
     Id     string `json:"id"`
     Name   string `json:"name"`
-    Status Status `json:"status"`
+	Status models.Status `json:"status"`
 }
