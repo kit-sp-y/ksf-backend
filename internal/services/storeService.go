@@ -21,7 +21,7 @@ func (s *StoreService) GetStoresHaveBooth() ([]responses.StoreWithBoothResponse,
 			boothResp = &responses.BoothResponse{
 				Id:     store.Booth.Id,
 				Name:   store.Booth.Name,
-				Status: responses.Status(store.Booth.Status),
+				Status: store.Booth.Status,
 			}
 		}
 
@@ -57,7 +57,7 @@ func (s *StoreService) GetStoresNoBooth() ([]responses.StoreWithBoothResponse, e
 			boothResp = &responses.BoothResponse{
 				Id:     store.Booth.Id,
 				Name:   store.Booth.Name,
-				Status: responses.Status(store.Booth.Status),
+				Status: store.Booth.Status,
 			}
 		}
 
