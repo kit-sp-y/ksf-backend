@@ -13,6 +13,8 @@ func (r *StoreRepository) GetStoresHaveBooth() ([]models.Store, error) {
 	var stores []models.Store
 	err := r.DB.
 		Preload("Booth").
+		Preload(("ProductType")).
+		Preload("StoreType").
 		Joins("JOIN booths ON booths.store_id = stores.id").
 		Group("stores.id").
 		Find(&stores).Error
@@ -26,6 +28,8 @@ func (r *StoreRepository) GetStoresNoBooth() ([]models.Store, error) {
 	var stores []models.Store
 	err := r.DB.
 		Preload("Booth").
+		Preload(("ProductType")).
+		Preload("StoreType").
 		Joins("LEFT JOIN booths ON booths.store_id = stores.id").
 		Group("stores.id").
 		Where("booths.id IS NULL").
