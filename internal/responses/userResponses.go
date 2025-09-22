@@ -4,8 +4,8 @@ package responses
 type LoginResponse struct {
 	Status  string `json:"status"`
 	Message string `json:"message"`
-	Token  string `json:"token"`
-	
+	AccessToken  string `json:"access_token"`
+    RefreshToken string `json:"refresh_token"`
 }
 type UserResponse struct {
     Id         string  `json:"id"`
