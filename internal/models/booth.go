@@ -9,7 +9,7 @@ type Status string
 
 const (
 	Free     Status = "free"
-	Pedding  Status = "pending"
+	Pending  Status = "pending"
 	Approved Status = "approved"
 )
 

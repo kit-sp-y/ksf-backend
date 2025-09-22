@@ -82,7 +82,7 @@ func DataSeed(db *gorm.DB) {
 
 	booths := []models.Booth{
 		{Name: "M01", Status: models.Approved, StoreId: &stores[1].Id},
-		{Name: "M02", Status: models.Pedding, StoreId: &stores[2].Id},
+		{Name: "M02", Status: models.Pending, StoreId: &stores[2].Id},
 		{Name: "M03", Status: models.Free, StoreId: nil},
 		{Name: "M04", Status: models.Free, StoreId: nil},
 	}

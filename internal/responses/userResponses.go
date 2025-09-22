@@ -8,7 +8,7 @@ type LoginResponse struct {
 	
 }
 type UserResponse struct {
-    ID          string  `json:"id"`
+    Id         string  `json:"id"`
     StudentID   string  `json:"student_id"`
     Email       string  `json:"email"`
     Name        string  `json:"name"`
