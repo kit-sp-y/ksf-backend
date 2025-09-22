@@ -13,7 +13,7 @@ func (h *StoreHandler) GetStoresHaveBooth(c *fiber.Ctx) error {
 	stores, err := h.Service.GetStoresHaveBooth()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": err.Error(),
+			"error": "internal server error",
 		})
 	}
 	return c.Status(fiber.StatusOK).JSON(stores)
@@ -23,7 +23,7 @@ func (h *StoreHandler) GetStoresNoBooth(c *fiber.Ctx) error {
 	stores, err := h.Service.GetStoresNoBooth()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": err.Error(),
+			"error": "internal server error",
 		})
 	}
 	return c.Status(fiber.StatusOK).JSON(stores)
