@@ -2,6 +2,7 @@ package utils
 
 import (
     "errors"
+    "log"
     "os"
     "strconv"
     "time"
@@ -9,10 +10,10 @@ import (
 )
 
 var (
-    accessSecret  = []byte(os.Getenv("ACCESS_TOKEN_SECRET"))
-    refreshSecret = []byte(os.Getenv("REFRESH_TOKEN_SECRET"))
-    accessTTL     = time.Duration(getEnvInt("ACCESS_TOKEN_TTL_MIN", 15)) * time.Minute
-    refreshTTL    = time.Duration(getEnvInt("REFRESH_TOKEN_TTL_DAY", 7)) * 24 * time.Hour
+    accessSecret  []byte
+    refreshSecret []byte
+    accessTTL     time.Duration
+    refreshTTL    time.Duration
 )
 
 type AccessClaims struct {
@@ -26,6 +27,23 @@ type RefreshClaims struct {
     jwt.RegisteredClaims
 }
 
+func init() {
+    // Validate and set access token secret
+    accessTokenSecret := os.Getenv("ACCESS_TOKEN_SECRET")
+    if accessTokenSecret == "" {
+        log.Fatal("ACCESS_TOKEN_SECRET environment variable is required")
+    }
+    accessSecret = []byte(accessTokenSecret)
+    // Validate and set refresh token secret
+    refreshTokenSecret := os.Getenv("REFRESH_TOKEN_SECRET")
+    if refreshTokenSecret == "" {
+        log.Fatal("REFRESH_TOKEN_SECRET environment variable is required")
+    }
+    refreshSecret = []byte(refreshTokenSecret)
+    accessTTL = time.Duration(getEnvInt("ACCESS_TOKEN_TTL_MIN", 15)) * time.Minute
+    refreshTTL = time.Duration(getEnvInt("REFRESH_TOKEN_TTL_DAY", 7)) * 24 * time.Hour
+}
+
 func getEnvInt(key string, defaultValue int) int {
     if value := os.Getenv(key); value != "" {
         if intValue, err := strconv.Atoi(value); err == nil {
@@ -36,6 +54,10 @@ func getEnvInt(key string, defaultValue int) int {
 }
 
 func GenerateAccessToken(userID, role string) (string, error) {
+    if len(accessSecret) == 0 {
+        return "", errors.New("access token secret not configured")
+    }
+    
     claims := AccessClaims{
         ID:   userID,
         Role: role,
@@ -49,6 +71,10 @@ func GenerateAccessToken(userID, role string) (string, error) {
 }
 
 func GenerateRefreshToken(userID string) (string, error) {
+    if len(refreshSecret) == 0 {
+        return "", errors.New("refresh token secret not configured")
+    }
+    
     claims := RefreshClaims{
         ID: userID,
         RegisteredClaims: jwt.RegisteredClaims{
@@ -61,6 +87,10 @@ func GenerateRefreshToken(userID string) (string, error) {
 }
 
 func ParseAccess(tokenStr string) (*AccessClaims, error) {
+    if len(accessSecret) == 0 {
+        return nil, errors.New("access token secret not configured")
+    }
+    
     token, err := jwt.ParseWithClaims(tokenStr, &AccessClaims{}, func(t *jwt.Token) (interface{}, error) {
         return accessSecret, nil
     })
@@ -72,6 +102,10 @@ func ParseAccess(tokenStr string) (*AccessClaims, error) {
 }
 
 func ParseRefresh(tokenStr string) (*RefreshClaims, error) {
+    if len(refreshSecret) == 0 {
+        return nil, errors.New("refresh token secret not configured")
+    }
+    
     token, err := jwt.ParseWithClaims(tokenStr, &RefreshClaims{}, func(t *jwt.Token) (interface{}, error) {
         return refreshSecret, nil
     })
