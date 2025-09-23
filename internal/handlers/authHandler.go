@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"context"
-	"os"
+	"strings"
 	"time"
 
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
@@ -28,10 +28,6 @@ func NewAuthHandler(authService *services.AuthService) *AuthHandler {
 	}
 }
 
-func isProduction() bool {
-	return os.Getenv("NODE_ENV") == "production"
-}
-
 func (h *AuthHandler) Register(c *fiber.Ctx) error {
 	var req requests.RegisterRequest
 	if err := c.BodyParser(&req); err != nil {
@@ -47,15 +43,24 @@ func (h *AuthHandler) Register(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	err := h.Service.Register(context.Background(), &req)
+	// ใส่ timeout กัน handler แขวนเมื่อ DB ช้า
+	ctx, cancel := context.WithTimeout(c.Context(), 5*time.Second)
+	defer cancel()
+
+	err := h.Service.Register(ctx, &req)
 	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		// ถ้าเป็นเคสข้อมูลซ้ำ ให้ตอบ 409; อื่น ๆ เป็น 500
+		if strings.Contains(strings.ToLower(err.Error()), "already exists") {
+			return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": err.Error()})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
 		"message": "User registered successfully",
 	})
 }
+
 func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	var req requests.LoginRequest
 	if err := c.BodyParser(&req); err != nil {
@@ -67,64 +72,48 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	// Set refresh token in HTTP-only cookie
-	c.Cookie(&fiber.Cookie{
-		Name:     "refresh_token",
-		Value:    refreshToken,
-		Expires:  time.Now().Add(7 * 24 * time.Hour), // 7 days
-		HTTPOnly: true,
-		Secure:   isProduction(),
-		SameSite: "Lax",
-	})
+	// ใช้ utility function สำหรับ set cookie
+	utils.SetRefreshTokenCookie(c, refreshToken)
 
 	return c.Status(fiber.StatusOK).JSON(res)
 }
 
 func (h *AuthHandler) RefreshToken(c *fiber.Ctx) error {
-	refreshToken := c.Cookies("refresh_token")
+	refreshToken := utils.GetRefreshTokenFromCookie(c)
 	if refreshToken == "" {
-		return c.Status(401).JSON(fiber.Map{
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
 			"error": "Missing refresh token",
 		})
 	}
 
-	claims, err := utils.ParseRefresh(refreshToken)
+	// ใช้ RefreshTokenWithRotation ที่มีการ blacklist และ rotate token
+	res, newRefreshToken, err := h.Service.RefreshTokenWithRotation(context.Background(), refreshToken)
 	if err != nil {
-		return c.Status(401).JSON(fiber.Map{
-			"error": "Invalid refresh token",
+		// Clear invalid cookie
+		utils.ClearRefreshTokenCookie(c)
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			"error": err.Error(),
 		})
 	}
 
-	user, err := h.Service.GetUserByID(claims.ID)
-	if err != nil {
-		return c.Status(401).JSON(fiber.Map{
-			"error": "User not found",
-		})
-	}
+	// Set new refresh token cookie
+	utils.SetRefreshTokenCookie(c, newRefreshToken)
 
-	// Generate new access token
-	newAccessToken, err := utils.GenerateAccessToken(user.Id, string(user.Role))
-	if err != nil {
-		return c.Status(500).JSON(fiber.Map{
-			"error": "Failed to generate new token",
-		})
-	}
-
-	return c.JSON(fiber.Map{
-		"access_token": newAccessToken,
-	})
+	return c.JSON(res)
 }
 
 func (h *AuthHandler) Logout(c *fiber.Ctx) error {
+	// Get refresh token for blacklisting
+	refreshToken := utils.GetRefreshTokenFromCookie(c)
+
+	// Blacklist the refresh token server-side
+	if err := h.Service.Logout(context.Background(), refreshToken); err != nil {
+		// Log the error but don't fail the logout
+		// User experience should not be affected by server-side cleanup failures
+	}
+
 	// Clear refresh token cookie
-	c.Cookie(&fiber.Cookie{
-		Name:     "refresh_token",
-		Value:    "",
-		Expires:  time.Now().Add(-time.Hour), // Set to past time to delete
-		HTTPOnly: true,
-		Secure:   isProduction(), // true in production, false in development
-		SameSite: "Lax",
-	})
+	utils.ClearRefreshTokenCookie(c)
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"message": "Logged out successfully",

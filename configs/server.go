@@ -1,44 +1,73 @@
 package configs
 
 import (
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/handlers"
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/routes"
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
-    "github.com/gofiber/fiber/v2"
-    "gorm.io/gorm"
+	"os"
+
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/handlers"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/middleware"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/routes"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
+	"gorm.io/gorm"
 )
 
 func SetupServer(db *gorm.DB) *fiber.App {
-    app := fiber.New()
-    app.Get("/", func(c *fiber.Ctx) error {
-        return c.SendString("Hello, KSF Management Backend!")
-    })
+	app := fiber.New()
 
-    // Auth (User Authentication)
-    authRepo := repository.NewUserRepository(db)
-    authService := services.NewAuthService(authRepo)
-    authHandler := handlers.NewAuthHandler(authService)
-    routes.AuthRoutes(app, authHandler)
-    routes.UserRoutes(app, authHandler)
+	// Setup CORS middleware
+	app.Use(cors.New(cors.Config{
+		AllowOrigins:     getAllowedOrigins(),
+		AllowMethods:     "GET,POST,HEAD,PUT,DELETE,PATCH,OPTIONS",
+		AllowHeaders:     "Origin,Content-Type,Accept,Authorization,X-Requested-With",
+		AllowCredentials: true,
+		ExposeHeaders:    "Content-Length",
+		MaxAge:           86400, // 24 hours
+	}))
 
-    // Faculties
-    facultiesRepo := &repository.FacultiesRepository{DB: db}
-    facultiesService := &services.FacultiesService{Repo: facultiesRepo}
-    facultiesHandler := &handlers.FacultiesHandler{Service: facultiesService}
-    routes.FacultiesRoutes(app, facultiesHandler)
-    
-    // Departments
-    departmentsRepo := &repository.DepartmentRepository{DB: db}
-    departmentsService := &services.DepartmentService{Repo: departmentsRepo}
-    departmentsHandler := &handlers.DepartmentsHandler{Service: departmentsService}
-    routes.DepartmentsRoutes(app, departmentsHandler)
+	app.Get("/", func(c *fiber.Ctx) error {
+		return c.SendString("Hello, KSF Management Backend!")
+	})
 
-    // Stores
-    storeRepo := &repository.StoreRepository{DB: db}
-    storeService := &services.StoreService{Repo: storeRepo}
-    storeHandler := &handlers.StoreHandler{Service: storeService}
-    routes.StoreRoutes(app, storeHandler)
+	// Auth (User Authentication)
+	authRepo := repository.NewUserRepository(db)
+	tokenBlacklistRepo := repository.NewTokenBlacklistRepository(db)
+	authService := services.NewAuthService(authRepo, tokenBlacklistRepo)
+	authHandler := handlers.NewAuthHandler(authService)
 
-    return app
+	// Initialize auth middleware with blacklist repository
+	middleware.InitializeAuthMiddleware(tokenBlacklistRepo)
+
+	routes.AuthRoutes(app, authHandler)
+	routes.UserRoutes(app, authHandler)
+
+	// Faculties
+	facultiesRepo := &repository.FacultiesRepository{DB: db}
+	facultiesService := &services.FacultiesService{Repo: facultiesRepo}
+	facultiesHandler := &handlers.FacultiesHandler{Service: facultiesService}
+	routes.FacultiesRoutes(app, facultiesHandler)
+
+	// Departments
+	departmentsRepo := &repository.DepartmentRepository{DB: db}
+	departmentsService := &services.DepartmentService{Repo: departmentsRepo}
+	departmentsHandler := &handlers.DepartmentsHandler{Service: departmentsService}
+	routes.DepartmentsRoutes(app, departmentsHandler)
+
+	// Stores
+	storeRepo := &repository.StoreRepository{DB: db}
+	storeService := &services.StoreService{Repo: storeRepo}
+	storeHandler := &handlers.StoreHandler{Service: storeService}
+	routes.StoreRoutes(app, storeHandler)
+
+	return app
+}
+
+func getAllowedOrigins() string {
+	origins := os.Getenv("ALLOWED_ORIGINS")
+	if origins == "" {
+		// Default development origins
+		return "http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173"
+	}
+	return origins
 }
