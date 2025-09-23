@@ -2,12 +2,9 @@ package middleware
 
 import (
     "strings"
-
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
     "github.com/gofiber/fiber/v2"
-    "github.com/golang-jwt/jwt/v5"
 )
-
-var jwtKey = []byte("your_secret_key")
 
 const (
     RoleAdmin   = "admin"
@@ -24,25 +21,15 @@ func AuthRequired(c *fiber.Ctx) error {
     }
     
     tokenStr := strings.TrimPrefix(authHeader, "Bearer ")
-    token, err := jwt.Parse(tokenStr, func(token *jwt.Token) (interface{}, error) {
-        return jwtKey, nil
-    })
-
-    if err != nil || !token.Valid {
+    claims, err := utils.ParseAccess(tokenStr)
+    if err != nil {
         return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
             "error": "Invalid token",
         })
     }
 
-    claims, ok := token.Claims.(jwt.MapClaims)
-    if !ok {
-        return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-            "error": "Invalid token claims",
-        })
-    }
-
-    c.Locals("userID", claims["id"])
-    c.Locals("role", claims["role"])
+    c.Locals("userID", claims.ID)
+    c.Locals("role", claims.Role)
     return c.Next()
 }
 
@@ -66,7 +53,6 @@ func RoleAuthRequired(allowedRoles []string) fiber.Handler {
         })
     }
 }
-
 
 func AdminOnly() fiber.Handler {
     return RoleAuthRequired([]string{RoleAdmin})
