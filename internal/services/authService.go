@@ -14,11 +14,15 @@ import (
 )
 
 type AuthService struct {
-	Repo *repository.UserRepository
+	Repo               *repository.UserRepository
+	TokenBlacklistRepo *repository.TokenBlacklistRepository
 }
 
-func NewAuthService(repo *repository.UserRepository) *AuthService {
-	return &AuthService{Repo: repo}
+func NewAuthService(repo *repository.UserRepository, tokenBlacklistRepo *repository.TokenBlacklistRepository) *AuthService {
+	return &AuthService{
+		Repo:               repo,
+		TokenBlacklistRepo: tokenBlacklistRepo,
+	}
 }
 
 func (s *AuthService) Register(ctx context.Context, in *requests.RegisterRequest) error {
@@ -77,34 +81,114 @@ func (s *AuthService) Register(ctx context.Context, in *requests.RegisterRequest
 	return nil
 }
 func (s *AuthService) Login(email, password string) (*responses.LoginResponse, string, error) {
-    user, err := s.Repo.GetUserByEmail(email)
-    if err != nil {
-        return nil, "", errors.New("invalid email or password")
-    }
+	user, err := s.Repo.GetUserByEmail(email)
+	if err != nil {
+		return nil, "", errors.New("invalid email or password")
+	}
 
-    if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
-        return nil, "", errors.New("invalid email or password")
-    }
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
+		return nil, "", errors.New("invalid email or password")
+	}
 
-    accessToken, err := utils.GenerateAccessToken(user.Id, string(user.Role))
-    if err != nil {
-        return nil, "", errors.New("failed to generate token")
-    }
+	accessToken, err := utils.GenerateAccessToken(user.Id, string(user.Role))
+	if err != nil {
+		return nil, "", errors.New("failed to generate token")
+	}
 
-    refreshToken, err := utils.GenerateRefreshToken(user.Id)
-    if err != nil {
-        return nil, "", errors.New("failed to generate refresh token")
-    }
+	refreshToken, err := utils.GenerateRefreshToken(user.Id)
+	if err != nil {
+		return nil, "", errors.New("failed to generate refresh token")
+	}
 
-    loginResponse := &responses.LoginResponse{
-        Status:      "success",
-        Message:     "login successful",
-        AccessToken: accessToken,
-    }
+	loginResponse := &responses.LoginResponse{
+		Status:      "success",
+		Message:     "login successful",
+		AccessToken: accessToken,
+	}
 
-    return loginResponse, refreshToken, nil
+	return loginResponse, refreshToken, nil
 }
 
 func (s *AuthService) GetUserByID(userID string) (*models.User, error) {
 	return s.Repo.GetUserByID(userID)
+}
+
+// ValidateToken checks if a token is valid and not blacklisted
+func (s *AuthService) ValidateToken(ctx context.Context, tokenID string) error {
+	if s.TokenBlacklistRepo == nil {
+		return nil // ถ้าไม่มี blacklist repository ให้ผ่าน
+	}
+
+	isBlacklisted, err := s.TokenBlacklistRepo.IsTokenBlacklisted(ctx, tokenID)
+	if err != nil {
+		return errors.New("failed to check token blacklist")
+	}
+	if isBlacklisted {
+		return errors.New("token has been revoked")
+	}
+	return nil
+}
+
+// RefreshTokenWithRotation generates new access and refresh tokens while blacklisting the old refresh token
+func (s *AuthService) RefreshTokenWithRotation(ctx context.Context, oldRefreshToken string) (*responses.LoginResponse, string, error) {
+	claims, err := utils.ParseRefresh(oldRefreshToken)
+	if err != nil {
+		return nil, "", errors.New("invalid refresh token")
+	}
+
+	// Check if token is blacklisted
+	if err := s.ValidateToken(ctx, claims.TokenID); err != nil {
+		return nil, "", err
+	}
+
+	user, err := s.GetUserByID(claims.ID)
+	if err != nil {
+		return nil, "", errors.New("user not found")
+	}
+
+	// Blacklist the old refresh token
+	if s.TokenBlacklistRepo != nil {
+		err = s.TokenBlacklistRepo.BlacklistToken(ctx, claims.TokenID, claims.ID, "refresh", claims.ExpiresAt.Time)
+		if err != nil {
+			return nil, "", errors.New("failed to invalidate old token")
+		}
+	}
+
+	// Generate new tokens
+	newAccessToken, err := utils.GenerateAccessToken(user.Id, string(user.Role))
+	if err != nil {
+		return nil, "", errors.New("failed to generate new access token")
+	}
+
+	newRefreshToken, err := utils.GenerateRefreshToken(user.Id)
+	if err != nil {
+		return nil, "", errors.New("failed to generate new refresh token")
+	}
+
+	response := &responses.LoginResponse{
+		Status:      "success",
+		Message:     "token refreshed successfully",
+		AccessToken: newAccessToken,
+	}
+
+	return response, newRefreshToken, nil
+}
+
+// Logout blacklists the refresh token
+func (s *AuthService) Logout(ctx context.Context, refreshToken string) error {
+	if refreshToken == "" {
+		return nil // No token to blacklist
+	}
+
+	claims, err := utils.ParseRefresh(refreshToken)
+	if err != nil {
+		return nil // Invalid token, consider it already logged out
+	}
+
+	// Blacklist the refresh token
+	if s.TokenBlacklistRepo != nil {
+		return s.TokenBlacklistRepo.BlacklistToken(ctx, claims.TokenID, claims.ID, "refresh", claims.ExpiresAt.Time)
+	}
+
+	return nil
 }
