@@ -10,4 +10,5 @@ func AuthRoutes(app *fiber.App, authHandler *handlers.AuthHandler) {
     auth.Post("/login", authHandler.Login)
     auth.Post("/register", authHandler.Register)
     auth.Post("/refresh", authHandler.RefreshToken)
+        auth.Post("/logout", authHandler.Logout)
 }
