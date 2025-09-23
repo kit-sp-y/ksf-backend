@@ -52,6 +52,7 @@ func (s *AuthService) Register(ctx context.Context, in *requests.RegisterRequest
     }
 
     user := &models.User{
+		Id: 		  utils.GenerateUUID(),
         StudentID:    in.StudentID,
         CreatedAt:    time.Now(),
         Email:        in.Email,
