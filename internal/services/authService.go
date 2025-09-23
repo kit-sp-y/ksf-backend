@@ -4,11 +4,12 @@ import (
 	"context"
 	"errors"
 	"time"
-
+	"fmt"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/responses"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services/mappers"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -99,11 +100,15 @@ func (s *AuthService) Login(email, password string) (*responses.LoginResponse, s
 	if err != nil {
 		return nil, "", errors.New("failed to generate refresh token")
 	}
+	fmt.Print("user = ", user)
+	// ใช้ mappers เพื่อคืนข้อมูล user
+	userResp := mappers.ToUserResponse(user)
 
 	loginResponse := &responses.LoginResponse{
 		Status:      "success",
 		Message:     "login successful",
 		AccessToken: accessToken,
+		User:        userResp,
 	}
 
 	return loginResponse, refreshToken, nil
@@ -145,6 +150,7 @@ func (s *AuthService) RefreshTokenWithRotation(ctx context.Context, oldRefreshTo
 	if err != nil {
 		return nil, "", errors.New("user not found")
 	}
+	
 
 	// Blacklist the old refresh token
 	if s.TokenBlacklistRepo != nil {
@@ -165,10 +171,14 @@ func (s *AuthService) RefreshTokenWithRotation(ctx context.Context, oldRefreshTo
 		return nil, "", errors.New("failed to generate new refresh token")
 	}
 
+	// คืนข้อมูล user ด้วย
+	userResp := mappers.ToUserResponse(user)
+
 	response := &responses.LoginResponse{
 		Status:      "success",
 		Message:     "token refreshed successfully",
 		AccessToken: newAccessToken,
+		User:        userResp,
 	}
 
 	return response, newRefreshToken, nil

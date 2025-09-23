@@ -7,18 +7,29 @@ import (
 )
 
 func ToUserResponse(user *models.User) *responses.UserResponse {
-    if user == nil {
-        return nil
-    }
-    return &responses.UserResponse{
-        Id:          user.Id,
-        StudentID:   user.StudentID,
-        Email:       user.Email,
-        Name:        user.Name,
-        PhoneNumber: user.PhoneNumber,
-        Year:        user.Year,
-        DepartmentID: user.DepartmentID,
-    }
+	if user == nil {
+		return nil
+	}
+	var departmentName, facultyName string
+	if user.Department != nil {
+		departmentName = user.Department.Name
+		if user.Department.Faculties != nil {
+			facultyName = user.Department.Faculties.Name
+		}
+	}
+
+	return &responses.UserResponse{
+		Id:              user.Id,
+		StudentID:       user.StudentID,
+		Email:           user.Email,
+		Name:            user.Name,
+		PhoneNumber:     user.PhoneNumber,
+		Year:            user.Year,
+		Department:      departmentName,
+		Role:            string(user.Role),
+		Faculty:         facultyName,
+		ProfileImageURL: user.ProfileImageURL,
+	}
 }
 
 func FromUserToModel(user *models.User) (*models.User, error) {
