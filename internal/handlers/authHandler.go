@@ -75,7 +75,13 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	// ใช้ utility function สำหรับ set cookie
 	utils.SetRefreshTokenCookie(c, refreshToken)
 
-	return c.Status(fiber.StatusOK).JSON(res)
+	// Return user info ด้วย
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"status":       res.Status,
+		"message":      res.Message,
+		"access_token": res.AccessToken,
+		"user":         res.User,
+	})
 }
 
 func (h *AuthHandler) RefreshToken(c *fiber.Ctx) error {
