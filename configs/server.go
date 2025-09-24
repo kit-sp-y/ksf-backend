@@ -23,7 +23,7 @@ func SetupServer(db *gorm.DB) *fiber.App {
 		AllowHeaders:     "Origin,Content-Type,Accept,Authorization,X-Requested-With",
 		AllowCredentials: true,
 		ExposeHeaders:    "Content-Length",
-		MaxAge:           86400, // 24 hours
+		MaxAge:           86400,
 	}))
 
 	app.Get("/", func(c *fiber.Ctx) error {
@@ -66,6 +66,10 @@ func SetupServer(db *gorm.DB) *fiber.App {
 
 	routes.ProductTypeRoutes(app, productTypeHandler)
 
+	storeTypeRepo := repository.StoreTypeRepository{DB: db}
+	storeTypeService := services.NewStoreTypeService(&storeTypeRepo)
+	storeTypeHandler := handlers.NewStoreTypeHandler(storeTypeService)
+	routes.StoreTypeRoutes(app, storeTypeHandler)
 	return app
 }
 
