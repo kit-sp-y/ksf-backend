@@ -12,5 +12,4 @@ type ProductType struct {
 	UpdatedAt time.Time
 	DeletedAt gorm.DeletedAt `gorm:"index"`
 	Name      string         `gorm:"uniqueIndex;not null"`
-	TypeName  string         `gorm:"not null"`
 }
