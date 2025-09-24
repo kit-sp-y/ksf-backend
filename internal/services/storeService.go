@@ -34,12 +34,13 @@ func (s *StoreService) GetStoresHaveBooth() ([]responses.StoreHaveBoothResponse,
         }
 
         stores = append(stores, responses.StoreHaveBoothResponse{
-            Id:          store.Id,
-            Name:        store.Name,
-            IsSuspended: store.IsSuspended,
-            ProductType: productTypeName,
-            StoreType:   storeTypeName,
-            Booth:       boothResp,
+            Id:              store.Id,
+            Name:            store.Name,
+            IsSuspended:     store.IsSuspended,
+            ProductType:     productTypeName,
+            StoreType:       storeTypeName,
+            Image: &store.Image,
+            Booth:           boothResp,
         })
     }
     return stores, nil
@@ -61,12 +62,13 @@ func (s *StoreService) GetStoresNoBooth() ([]responses.StoreNoBoothResponse, err
         }
 
         stores = append(stores, responses.StoreNoBoothResponse{
-            Id:          store.Id,
-            Name:        store.Name,
-            IsSuspended: store.IsSuspended,
-            ProductType: productTypeName,
-            StoreType:   storeTypeName,
-            Booth:       nil, 
+            Id:              store.Id,
+            Name:            store.Name,
+            IsSuspended:     store.IsSuspended,
+            ProductType:     productTypeName,
+            StoreType:       storeTypeName,
+            Image: &store.Image,
+            Booth:           nil, 
         })
     }
     return stores, nil

@@ -6,6 +6,7 @@ type StoreHaveBoothResponse struct {
 	IsSuspended bool           `json:"is_suspended"`
 	ProductType string         `json:"product_type"`
 	StoreType   string         `json:"store_type"`
+	Image       *string        `json:"profile_image_url,omitempty"`
 	Booth       *BoothResponse `json:"booth"`
 }
 
@@ -15,5 +16,6 @@ type StoreNoBoothResponse struct {
 	IsSuspended bool           `json:"is_suspended"`
 	ProductType string         `json:"product_type"`
 	StoreType   string         `json:"store_type"`
+	Image       *string        `json:"profile_image_url,omitempty"`
 	Booth       *BoothResponse `json:"booth,omitempty"`
 }
