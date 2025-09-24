@@ -2,8 +2,8 @@ package migration
 
 import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
-	"gorm.io/gorm"
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 func DataSeed(db *gorm.DB) {
@@ -37,7 +37,7 @@ func DataSeed(db *gorm.DB) {
 		{Name: "member ร้าน SuspendedStore", StudentID: "b6614444a4444", PasswordHash: "member1234", Role: models.Member, Email: "member.suspendedstore@gmail.com", PhoneNumber: "1000000000", Year: 1, DepartmentID: &departments[2].Id, StoreId: nil},
 	}
 	for i := range users {
-		temp_hash, err := bcrypt.GenerateFromPassword([]byte(users[i].PasswordHash), 14) 
+		temp_hash, err := bcrypt.GenerateFromPassword([]byte(users[i].PasswordHash), 14)
 		if err != nil {
 			panic("Failed to hash password")
 		}
@@ -55,6 +55,7 @@ func DataSeed(db *gorm.DB) {
 		{Name: "อาหาร"},
 		{Name: "เครื่องดื่ม"},
 		{Name: "เสื้อผ้า/เครื่องประดับ"},
+		{Name: "บริการ"},
 		{Name: "อื่นๆ"},
 	}
 	db.Create(&productTypes)
@@ -65,6 +66,10 @@ func DataSeed(db *gorm.DB) {
 		{Name: "PeddingBooth", Description: "เทสตัวรอยืนยัน", Location: "โซน M", ProductTypeId: &productTypes[0].Id, StoreTypeId: &storeTypes[1].Id},
 		{Name: "NoBooth", Description: "เทสตัวไม่มีบูส", Location: "โซน M", ProductTypeId: &productTypes[0].Id, StoreTypeId: &storeTypes[1].Id},
 		{Name: "SuspendedStore", Description: "เทสตัวถูกระงับ", Location: "โซน M", ProductTypeId: &productTypes[0].Id, StoreTypeId: &storeTypes[1].Id, IsSuspended: true},
+		{Name: "icon1", Description: "เทสตัวมีบูส", Location: "โซน M", ProductTypeId: &productTypes[1].Id, StoreTypeId: &storeTypes[1].Id},
+		{Name: "icon2", Description: "เทสตัวมีบูส", Location: "โซน M", ProductTypeId: &productTypes[2].Id, StoreTypeId: &storeTypes[0].Id},
+		{Name: "icon3", Description: "เทสตัวมีบูส", Location: "โซน M", ProductTypeId: &productTypes[3].Id, StoreTypeId: &storeTypes[1].Id},
+		{Name: "icon4", Description: "เทสตัวมีบูส", Location: "โซน M", ProductTypeId: &productTypes[4].Id, StoreTypeId: &storeTypes[0].Id},
 	}
 	db.Create(&stores)
 
@@ -75,16 +80,20 @@ func DataSeed(db *gorm.DB) {
 	db.Model(&users[5]).Update("StoreId", stores[3].Id)
 	db.Model(&users[6]).Update("StoreId", stores[4].Id)
 	db.Model(&users[7]).Update("StoreId", stores[0].Id)
-	db.Model(&users[8]).Update("StoreId", stores[1].Id)
-	db.Model(&users[9]).Update("StoreId", stores[2].Id)
-	db.Model(&users[10]).Update("StoreId", stores[3].Id)
-	db.Model(&users[11]).Update("StoreId", stores[4].Id)
+	db.Model(&users[8]).Update("StoreId", stores[0].Id)
+	db.Model(&users[9]).Update("StoreId", stores[1].Id)
+	db.Model(&users[10]).Update("StoreId", stores[2].Id)
+	db.Model(&users[11]).Update("StoreId", stores[3].Id)
 
 	booths := []models.Booth{
 		{Name: "M01", Status: models.Approved, StoreId: &stores[1].Id},
 		{Name: "M02", Status: models.Pending, StoreId: &stores[2].Id},
 		{Name: "M03", Status: models.Free, StoreId: nil},
 		{Name: "M04", Status: models.Free, StoreId: nil},
+		{Name: "M05", Status: models.Approved, StoreId: &stores[5].Id},
+		{Name: "M06", Status: models.Approved, StoreId: &stores[6].Id},
+		{Name: "M07", Status: models.Approved, StoreId: &stores[7].Id},
+		{Name: "M08", Status: models.Approved, StoreId: &stores[8].Id},
 	}
 	db.Create(&booths)
 
