@@ -44,5 +44,8 @@ func (h *KeyHandler) GetKeysByStatus(c *fiber.Ctx) error {
 		})
 	}
 
-	return c.Status(fiber.StatusOK).JSON(keys)
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"count": len(keys),
+		"data":  keys,
+	})
 }

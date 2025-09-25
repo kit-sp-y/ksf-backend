@@ -37,3 +37,4 @@ func (r *KeyRepository) GetKeysByStatus(isUsed bool) ([]models.Key, error) {
 	}
 	return keys, nil
 }
+
