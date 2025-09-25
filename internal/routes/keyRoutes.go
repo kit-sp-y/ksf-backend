@@ -10,4 +10,5 @@ func KeyRoutes(app *fiber.App, keyHandler *handlers.KeyHandler) {
 	api := app.Group("/api/keys")
 
 	api.Get("/", middleware.AuthRequired, middleware.AdminOnly(), keyHandler.GetKeys)
+	 api.Get("/status", middleware.AuthRequired, middleware.AdminOnly(), keyHandler.GetKeysByStatus)
 }

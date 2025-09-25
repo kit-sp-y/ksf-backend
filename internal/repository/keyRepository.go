@@ -25,3 +25,15 @@ func (r *KeyRepository) GetKeys() ([]models.Key, error) {
 	}
 	return keys, nil
 }
+
+func (r *KeyRepository) GetKeysByStatus(isUsed bool) ([]models.Key, error) {
+	var keys []models.Key
+	if err := r.DB.
+		Select("id, value, is_used, is_use_by_store_id").
+		Preload("Store").
+		Where("is_used = ?", isUsed).
+		Find(&keys).Error; err != nil {
+		return nil, err
+	}
+	return keys, nil
+}
