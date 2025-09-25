@@ -1,0 +1,27 @@
+package repository
+
+import (
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
+	"gorm.io/gorm"
+)
+
+type KeyRepository struct {
+	DB *gorm.DB
+}
+
+func NewKeyRepository(db *gorm.DB) *KeyRepository {
+	return &KeyRepository{
+		DB: db,
+	}
+}
+
+func (r *KeyRepository) GetKeys() ([]models.Key, error) {
+	var keys []models.Key
+	if err := r.DB.
+		Select("id, value, is_used, is_use_by_store_id").
+		Preload("Store").
+		Find(&keys).Error; err != nil {
+		return nil, err
+	}
+	return keys, nil
+}

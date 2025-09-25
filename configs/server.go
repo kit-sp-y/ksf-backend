@@ -70,6 +70,11 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	storeTypeService := services.NewStoreTypeService(&storeTypeRepo)
 	storeTypeHandler := handlers.NewStoreTypeHandler(storeTypeService)
 	routes.StoreTypeRoutes(app, storeTypeHandler)
+	keyRepo := repository.NewKeyRepository(db)
+	keyService := services.NewKeyService(keyRepo)
+	keyHandler := handlers.NewKeyHandler(keyService)
+
+	routes.KeyRoutes(app, keyHandler)
 	return app
 }
 
