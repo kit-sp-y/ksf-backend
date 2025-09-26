@@ -4,15 +4,16 @@ import (
 	"context"
 	"strings"
 
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
 	"github.com/gofiber/fiber/v2"
 )
 
 const (
-	RoleAdmin   = "admin"
-	RoleManager = "manager"
-	RoleMember  = "member"
+    RoleAdmin   = string(models.Admin)
+    RoleManager = string(models.Store_Manager)
+    RoleMember  = string(models.Member)
 )
 
 var tokenBlacklistRepo *repository.TokenBlacklistRepository
