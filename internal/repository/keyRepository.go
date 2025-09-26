@@ -50,3 +50,7 @@ func (r *KeyRepository) CreateKey(key *models.Key) error {
 func (r *KeyRepository) DeleteAllKeys() error {
 	return r.DB.Unscoped().Where("1 = 1").Delete(&models.Key{}).Error
 }
+
+func (r *KeyRepository) DeleteKeyById(id string) error {
+	return r.DB.Unscoped().Delete(&models.Key{}, "id = ?", id).Error
+}

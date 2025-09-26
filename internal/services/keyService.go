@@ -118,3 +118,7 @@ func (s *KeyService) CreateKeysAndReturn(amount int) ([]string, error) {
 func (s *KeyService) DeleteAllKeys() error {
 	return s.Repo.DeleteAllKeys()
 }
+
+func (s *KeyService) DeleteKeyById(id string) error {
+	return s.Repo.DeleteKeyById(id)
+}

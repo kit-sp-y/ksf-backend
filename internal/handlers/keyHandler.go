@@ -75,3 +75,20 @@ func (h *KeyHandler) DeleteAllKeys(c *fiber.Ctx) error {
 		"message": "All keys deleted successfully",
 	})
 }
+
+func (h *KeyHandler) DeleteKeyById(c *fiber.Ctx) error {
+	id := c.Params("id")
+	if id == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Please specify the ID of the key to delete",
+		})
+	}
+	if err := h.Service.DeleteKeyById(id); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to delete key",
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Delete key successfully",
+	})
+}
