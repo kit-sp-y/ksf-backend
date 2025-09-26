@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"strconv"
 
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
 	"github.com/gofiber/fiber/v2"
@@ -28,16 +27,8 @@ func (h *KeyHandler) GetKeys(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(keys)
 }
 
-func (h *KeyHandler) GetKeysByStatus(c *fiber.Ctx) error {
-	isUsedStr := c.Query("is_used", "false")
-	isUsed, err := strconv.ParseBool(isUsedStr)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "Invalid is_used parameter",
-		})
-	}
-
-	keys, err := h.Service.GetKeysByStatus(isUsed)
+func (h *KeyHandler) GetKeysUseAndNotUse(c *fiber.Ctx) error {
+	used, notUsed, err := h.Service.GetKeysUseAndNotUse()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "Failed to get keys",
@@ -45,7 +36,13 @@ func (h *KeyHandler) GetKeysByStatus(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
-		"count": len(keys),
-		"data":  keys,
+		"used": fiber.Map{
+			"count": len(used),
+			"data":  used,
+		},
+		"not_used": fiber.Map{
+			"count": len(notUsed),
+			"data":  notUsed,
+		},
 	})
 }

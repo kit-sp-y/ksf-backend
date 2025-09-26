@@ -39,25 +39,37 @@ func (s *KeyService) GetKeys() ([]responses.KeyResponse, error) {
 
 	return response, nil
 }
-
-func (s *KeyService) GetKeysByStatus(isUsed bool) ([]responses.KeyResponse, error) {
-	keys, err := s.Repo.GetKeysByStatus(isUsed)
-	if err != nil {
-		return nil, err
+func (s *KeyService) GetKeysUseAndNotUse() (used []responses.KeyResponse, notUsed []responses.KeyResponse, err error) {
+	keysUsed, keysNotUsed, repoErr := s.Repo.GetKeysUseAndNotUse()
+	if repoErr != nil {
+		return nil, nil, repoErr
 	}
 
-	var response []responses.KeyResponse
-	for _, key := range keys {
+	for _, key := range keysUsed {
 		var storeName *string
 		if key.Store != nil {
 			storeName = &key.Store.Name
 		}
-		response = append(response, responses.KeyResponse{
+		used = append(used, responses.KeyResponse{
 			Id:           key.Id,
 			Value:        key.Value,
 			IsUsed:       key.IsUsed,
 			IsUseByStore: storeName,
 		})
 	}
-	return response, nil
+
+	for _, key := range keysNotUsed {
+		var storeName *string
+		if key.Store != nil {
+			storeName = &key.Store.Name
+		}
+		notUsed = append(notUsed, responses.KeyResponse{
+			Id:           key.Id,
+			Value:        key.Value,
+			IsUsed:       key.IsUsed,
+			IsUseByStore: storeName,
+		})
+	}
+
+	return used, notUsed, nil
 }
