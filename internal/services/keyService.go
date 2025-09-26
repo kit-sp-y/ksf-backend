@@ -1,8 +1,14 @@
 package services
 
 import (
+	"fmt"
+	"regexp"
+	"strconv"
+
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/responses"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
 )
 
 type KeyService struct {
@@ -72,4 +78,43 @@ func (s *KeyService) GetKeysUseAndNotUse() (used []responses.KeyResponse, notUse
 	}
 
 	return used, notUsed, nil
+}
+
+func (s *KeyService) CreateKeysAndReturn(amount int) ([]string, error) {
+	var createdKeys []string
+	var lastKey models.Key
+	err := s.Repo.DB.
+		Select("value").
+		Order("value DESC").
+		Where("value LIKE ?", "ksf-%").
+		First(&lastKey).Error
+
+	startMid := 0
+	if err == nil {
+		// ดึงเลขกลางจาก value เช่น "ksf-01-123456"
+		re := regexp.MustCompile(`ksf-(\d{2})-\d{6}`)
+		match := re.FindStringSubmatch(lastKey.Value)
+		if len(match) == 2 {
+			midInt, _ := strconv.Atoi(match[1])
+			startMid = midInt
+		}
+	}
+
+	for i := 1; i <= amount; i++ {
+		mid := fmt.Sprintf("%02d", startMid+i)
+		keyValue := utils.GenerateRandomKey(mid)
+		key := &models.Key{
+			Value:  keyValue,
+			IsUsed: false,
+		}
+		if err := s.Repo.CreateKey(key); err != nil {
+			return nil, err
+		}
+		createdKeys = append(createdKeys, keyValue)
+	}
+	return createdKeys, nil
+}
+
+func (s *KeyService) DeleteAllKeys() error {
+	return s.Repo.DeleteAllKeys()
 }

@@ -1,7 +1,7 @@
 package handlers
 
 import (
-
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
 	"github.com/gofiber/fiber/v2"
 )
@@ -23,7 +23,6 @@ func (h *KeyHandler) GetKeys(c *fiber.Ctx) error {
 			"error": "Failed to get keys",
 		})
 	}
-
 	return c.Status(fiber.StatusOK).JSON(keys)
 }
 
@@ -34,7 +33,6 @@ func (h *KeyHandler) GetKeysUseAndNotUse(c *fiber.Ctx) error {
 			"error": "Failed to get keys",
 		})
 	}
-
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"used": fiber.Map{
 			"count": len(used),
@@ -44,5 +42,36 @@ func (h *KeyHandler) GetKeysUseAndNotUse(c *fiber.Ctx) error {
 			"count": len(notUsed),
 			"data":  notUsed,
 		},
+	})
+}
+
+func (h *KeyHandler) CreateKeys(c *fiber.Ctx) error {
+	var req requests.CreateKeysRequest
+	if err := c.BodyParser(&req); err != nil || req.Amount < 1 || req.Amount > 999 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Invalid amount (must be 1-999)",
+		})
+	}
+	keys, err := h.Service.CreateKeysAndReturn(req.Amount)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to create keys",
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Keys created successfully",
+		"keys":    keys,
+		"amount":  req.Amount,
+	})
+}
+
+func (h *KeyHandler) DeleteAllKeys(c *fiber.Ctx) error {
+	if err := h.Service.DeleteAllKeys(); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to delete all keys",
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "All keys deleted successfully",
 	})
 }

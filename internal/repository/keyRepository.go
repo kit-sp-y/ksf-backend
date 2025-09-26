@@ -26,19 +26,27 @@ func (r *KeyRepository) GetKeys() ([]models.Key, error) {
 	return keys, nil
 }
 func (r *KeyRepository) GetKeysUseAndNotUse() (used []models.Key, notUsed []models.Key, err error) {
-    if err1 := r.DB.
-        Select("id, value, is_used, is_use_by_store_id").
-        Preload("Store").
-        Where("is_used = ?", true).
-        Find(&used).Error; err1 != nil {
-        return nil, nil, err1
-    }
-    if err2 := r.DB.
-        Select("id, value, is_used, is_use_by_store_id").
-        Preload("Store").
-        Where("is_used = ?", false).
-        Find(&notUsed).Error; err2 != nil {
-        return nil, nil, err2
-    }
-    return used, notUsed, nil
+	if err1 := r.DB.
+		Select("id, value, is_used, is_use_by_store_id").
+		Preload("Store").
+		Where("is_used = ?", true).
+		Find(&used).Error; err1 != nil {
+		return nil, nil, err1
+	}
+	if err2 := r.DB.
+		Select("id, value, is_used, is_use_by_store_id").
+		Preload("Store").
+		Where("is_used = ?", false).
+		Find(&notUsed).Error; err2 != nil {
+		return nil, nil, err2
+	}
+	return used, notUsed, nil
+}
+
+func (r *KeyRepository) CreateKey(key *models.Key) error {
+	return r.DB.Create(key).Error
+}
+
+func (r *KeyRepository) DeleteAllKeys() error {
+	return r.DB.Unscoped().Where("1 = 1").Delete(&models.Key{}).Error
 }
