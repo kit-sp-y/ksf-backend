@@ -82,8 +82,7 @@ func (s *StoreService) GetStoresNoBooth() ([]responses.StoreNoBoothResponse, err
 }
 
 func (s *StoreService) CreateStore(store *requests.CreateStoreRequest) error {
-	model := &repository.StoreRepository{}
-	existingStore, err := model.FindStoreByName(store.Name)
+	existingStore, err := s.Repo.FindStoreByName(store.Name)
 	if err != nil {
 		return err
 	}

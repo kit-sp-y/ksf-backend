@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"errors"
+
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services/mappers"
 	"gorm.io/gorm"
@@ -62,8 +64,8 @@ func (r *StoreRepository) FindStoreByName(name string) (*models.Store, error) {
 	var store models.Store
 	result := r.DB.Where("name = ?", name).First(&store)
 
-	if result.Error != nil {
-		return nil, result.Error
+	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+		return nil, nil
 	}
 	return &store, nil
 }
