@@ -1,8 +1,15 @@
 package services
 
 import (
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
-    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/responses"
+	"errors"
+	"time"
+
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/responses"
+
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
 )
 
 type StoreService struct {
@@ -72,4 +79,24 @@ func (s *StoreService) GetStoresNoBooth() ([]responses.StoreNoBoothResponse, err
         })
     }
     return stores, nil
+}
+
+func (s *StoreService) CreateStore(store *requests.CreateStoreRequest) error {
+	model := &repository.StoreRepository{}
+	existingStore, err := model.FindStoreByName(store.Name)
+	if err != nil {
+		return err
+	}
+	if existingStore != nil {
+		return errors.New("ชื่อนี้ถูกใช้ไปแล้ว")
+	}
+
+	newStore := &models.Store{
+		Id:          utils.GenerateUUID(),
+		CreatedAt: 	 time.Now(),
+		Name:        store.Name,
+		StoreTypeId: store.StoreTypeId,
+		ProductTypeId: store.ProductTypeId,
+	}
+	return s.Repo.CreateStore(newStore)
 }

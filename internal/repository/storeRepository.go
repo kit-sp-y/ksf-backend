@@ -2,6 +2,7 @@ package repository
 
 import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services/mappers"
 	"gorm.io/gorm"
 )
 
@@ -38,4 +39,31 @@ func (r *StoreRepository) GetStoresNoBooth() ([]models.Store, error) {
 		return nil, err
 	}
 	return stores, nil
+}
+
+func (r *StoreRepository) CreateStore(store *models.Store) error {
+	model, err := mappers.FromStoreToModel(store)
+	if model == nil {
+		return err
+	}
+
+	result := r.DB.Create(model)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
+}
+
+func (r *StoreRepository) FindStoreByName(name string) (*models.Store, error) {
+	var store models.Store
+	result := r.DB.Where("name = ?", name).First(&store)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return &store, nil
 }

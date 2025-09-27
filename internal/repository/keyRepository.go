@@ -54,3 +54,19 @@ func (r *KeyRepository) DeleteAllKeys() error {
 func (r *KeyRepository) DeleteKeyById(id string) error {
 	return r.DB.Unscoped().Delete(&models.Key{}, "id = ?", id).Error
 }
+
+func (r *KeyRepository) FindKey(key string) (*models.Key, error) {
+	var modelKey models.Key
+	err := r.DB.Where("value = ?", key).First(&modelKey).Error
+	if err != nil {
+		return nil, err
+	}
+	return &modelKey, nil
+}
+
+func (r *KeyRepository) ChangeKeyUsage(key string, storeID string) error {
+	return r.DB.Model(&models.Key{}).Where("value = ?", key).Updates(map[string]interface{}{
+		"is_used":          true,
+		"is_use_by_store_id": storeID,
+	}).Error
+}
