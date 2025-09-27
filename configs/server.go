@@ -73,7 +73,10 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	keyRepo := repository.NewKeyRepository(db)
 	keyService := services.NewKeyService(keyRepo)
 	keyHandler := handlers.NewKeyHandler(keyService)
-
+	dashboardRepo := &repository.DashboardRepository{DB: db}
+	dashboardService := &services.DashboardService{Repo: dashboardRepo}
+	dashboardHandler := &handlers.DashboardHandler{Service: dashboardService}
+	routes.DashboardRoutes(app, dashboardHandler)
 	routes.KeyRoutes(app, keyHandler)
 	return app
 }
