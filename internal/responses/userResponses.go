@@ -17,4 +17,5 @@ type UserResponse struct {
 	Role            string `json:"role"`
 	Faculty         string `json:"faculty"`
 	ProfileImageURL string `json:"profile_image_url"`
+	StoreId         *string `json:"store_id,omitempty"`
 }
