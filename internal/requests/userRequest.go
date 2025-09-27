@@ -13,3 +13,6 @@ type RegisterRequest struct {
 	Year        int     `json:"year"`
 	DepartmentID *string `json:"department_id"`
 }
+type ChangeProfileRequest struct {
+	ImageURL    string `json:"image_url"`
+}
