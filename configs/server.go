@@ -40,7 +40,12 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	middleware.InitializeAuthMiddleware(tokenBlacklistRepo)
 
 	routes.AuthRoutes(app, authHandler)
-	routes.UserRoutes(app, authHandler)
+
+	// User
+	userRepo := &repository.UserRepository{DB: db}
+	userService := &services.UserService{Repo: userRepo}
+	userHandler := &handlers.UserHandler{Service: userService}
+	routes.UserRoutes(app, userHandler)
 
 	// Faculties
 	facultiesRepo := &repository.FacultiesRepository{DB: db}

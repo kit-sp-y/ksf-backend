@@ -114,3 +114,21 @@ func (r *UserRepository) GetUserByID(id string) (*models.User, error) {
 	}
 	return &user, nil
 }
+
+func (r *UserRepository) GetUserByStudentID(studentID string) (*models.User, error) {
+	var user models.User
+	err := r.DB.
+		Preload("Department").
+		Preload("Department.Faculties").
+		Where("student_id = ?", studentID).
+		First(&user).Error
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *UserRepository) UpdateUser(user *models.User) error {
+    result := r.DB.Save(user)
+    return result.Error
+}
