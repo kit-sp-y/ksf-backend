@@ -118,8 +118,6 @@ func (r *UserRepository) GetUserByID(id string) (*models.User, error) {
 func (r *UserRepository) GetUserByStudentID(studentID string) (*models.User, error) {
 	var user models.User
 	err := r.DB.
-		Preload("Department").
-		Preload("Department.Faculties").
 		Where("student_id = ?", studentID).
 		First(&user).Error
 	if err != nil {

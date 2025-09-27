@@ -14,6 +14,5 @@ type RegisterRequest struct {
 	DepartmentID *string `json:"department_id"`
 }
 type ChangeProfileRequest struct {
-	StudentID   string `json:"student_id"`
 	ImageURL    string `json:"image_url"`
 }

@@ -15,8 +15,14 @@ func (h *UserHandler) ChangeProfile(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
 	}
-
-	err := h.Service.ChangeProfile(req.StudentID, req.ImageURL)
+	id, ok := c.Locals("userID").(string)
+	if !ok {
+    return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+        "error": "id not found in context",
+    })
+}
+	
+	err := h.Service.ChangeProfile(id, req.ImageURL)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}

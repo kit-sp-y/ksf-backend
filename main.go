@@ -18,7 +18,6 @@ func main() {
 	migration.AutoMigrate(db)
 	migration.Seed(db)
 	app := configs.SetupServer(db)
-	app.Static("/uploads", "./uploads")
 	host := os.Getenv("HOST")
 	port := os.Getenv("PORT")
 
