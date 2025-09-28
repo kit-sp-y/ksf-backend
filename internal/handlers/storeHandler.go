@@ -12,21 +12,28 @@ type StoreHandler struct {
 }
 
 func (h *StoreHandler) GetStoresHaveBooth(c *fiber.Ctx) error {
-	stores, err := h.Service.GetStoresHaveBooth()
+	var req struct {
+		StoreTypes   []string `json:"store_types"`
+		ProductTypes []string `json:"product_types"`
+	}
+	// Try to parse JSON body, if any
+	_ = c.BodyParser(&req)
+	stores, err := h.Service.GetStoresHaveBooth(req.StoreTypes, req.ProductTypes)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": "internal server error",
-		})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "internal server error"})
 	}
 	return c.Status(fiber.StatusOK).JSON(stores)
 }
 
 func (h *StoreHandler) GetStoresNoBooth(c *fiber.Ctx) error {
-	stores, err := h.Service.GetStoresNoBooth()
+	var req struct {
+		StoreTypes   []string `json:"store_types"`
+		ProductTypes []string `json:"product_types"`
+	}
+	_ = c.BodyParser(&req)
+	stores, err := h.Service.GetStoresNoBooth(req.StoreTypes, req.ProductTypes)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": "internal server error",
-		})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "internal server error"})
 	}
 	return c.Status(fiber.StatusOK).JSON(stores)
 }
