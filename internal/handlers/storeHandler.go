@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
+	requests "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
 	"github.com/gofiber/fiber/v2"
 )
@@ -27,4 +29,54 @@ func (h *StoreHandler) GetStoresNoBooth(c *fiber.Ctx) error {
 		})
 	}
 	return c.Status(fiber.StatusOK).JSON(stores)
+}
+
+func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
+	var storeRequest requests.CreateStoreRequest
+
+	if err := c.BodyParser(&storeRequest); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "cannot parse JSON",
+		})
+	}
+
+	keyRepo := &repository.KeyRepository{DB: h.Service.Repo.DB}
+
+	key, err := keyRepo.FindKey(storeRequest.Key)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "รหัสไม่ถูกต้อง",
+		})
+	}
+
+	if key.IsUsed {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "รหัสนี้ถูกใช้ไปแล้ว",
+		})
+	}
+
+	err = h.Service.CreateStore(&storeRequest)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+
+	store, err := h.Service.Repo.FindStoreByName(storeRequest.Name)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+
+	err = keyRepo.ChangeKeyUsage(storeRequest.Key, store.Id)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+
+	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
+		"message": "ลงทะเบียนร้านค้าสำเร็จ",
+	})
 }

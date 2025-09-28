@@ -19,3 +19,10 @@ type StoreNoBoothResponse struct {
 	Image       *string        `json:"profile_image_url,omitempty"`
 	Booth       *BoothResponse `json:"booth,omitempty"`
 }
+
+type StoreResponse struct {
+	Id          string         `json:"id"`
+	Name        string         `json:"name"`
+	StoreTypeId   *string      `json:"store_type_id"`
+	ProductTypeId *string	   `json:"product_type_id"`
+}
