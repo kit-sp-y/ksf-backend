@@ -70,6 +70,7 @@ func DataSeed(db *gorm.DB) {
 		{Name: "icon2", Description: "เทสตัวมีบูส", Location: "โซน M", ProductTypeId: &productTypes[2].Id, StoreTypeId: &storeTypes[0].Id},
 		{Name: "icon3", Description: "เทสตัวมีบูส", Location: "โซน M", ProductTypeId: &productTypes[3].Id, StoreTypeId: &storeTypes[1].Id},
 		{Name: "icon4", Description: "เทสตัวมีบูส", Location: "โซน M", ProductTypeId: &productTypes[4].Id, StoreTypeId: &storeTypes[0].Id},
+		{Name: "check_api", Description: "เทสapi", Location: "โซน M", ProductTypeId: &productTypes[0].Id, StoreTypeId: &storeTypes[0].Id},
 	}
 	db.Create(&stores)
 
@@ -94,6 +95,7 @@ func DataSeed(db *gorm.DB) {
 		{Name: "M06", Status: models.Approved, StoreId: &stores[6].Id},
 		{Name: "M07", Status: models.Approved, StoreId: &stores[7].Id},
 		{Name: "M08", Status: models.Approved, StoreId: &stores[8].Id},
+		{Name: "M09", Status: models.Approved, StoreId: &stores[9].Id},
 	}
 	db.Create(&booths)
 

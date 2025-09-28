@@ -12,31 +12,36 @@ type StoreRepository struct {
 	DB *gorm.DB
 }
 
-func (r *StoreRepository) GetStoresHaveBooth() ([]models.Store, error) {
+func (r *StoreRepository) GetStoresHaveBooth(storeTypes []string, productTypes []string) ([]models.Store, error) {
 	var stores []models.Store
-	err := r.DB.
-		Preload("Booth").
-		Preload(("ProductType")).
-		Preload("StoreType").
-		Joins("JOIN booths ON booths.store_id = stores.id").
-		Group("stores.id").
-		Find(&stores).Error
+	db := r.DB.Preload("Booth").Preload("ProductType").Preload("StoreType")
+	db = db.Joins("JOIN booths ON booths.store_id = stores.id").Group("stores.id")
+	if len(productTypes) > 0 && len(storeTypes) > 0 {
+		db = db.Where("product_type_id IN ? AND store_type_id IN ?", productTypes, storeTypes)
+	} else if len(productTypes) > 0 {
+		db = db.Where("product_type_id IN ?", productTypes)
+	} else if len(storeTypes) > 0 {
+		db = db.Where("store_type_id IN ?", storeTypes)
+	}
+	err := db.Find(&stores).Error
 	if err != nil {
 		return nil, err
 	}
 	return stores, nil
 }
 
-func (r *StoreRepository) GetStoresNoBooth() ([]models.Store, error) {
+func (r *StoreRepository) GetStoresNoBooth(storeTypes []string, productTypes []string) ([]models.Store, error) {
 	var stores []models.Store
-	err := r.DB.
-		Preload("Booth").
-		Preload(("ProductType")).
-		Preload("StoreType").
-		Joins("LEFT JOIN booths ON booths.store_id = stores.id").
-		Group("stores.id").
-		Where("booths.id IS NULL").
-		Find(&stores).Error
+	db := r.DB.Preload("Booth").Preload("ProductType").Preload("StoreType")
+	db = db.Joins("LEFT JOIN booths ON booths.store_id = stores.id").Group("stores.id").Where("booths.id IS NULL")
+	if len(productTypes) > 0 && len(storeTypes) > 0 {
+		db = db.Where("product_type_id IN ? AND store_type_id IN ?", productTypes, storeTypes)
+	} else if len(productTypes) > 0 {
+		db = db.Where("product_type_id IN ?", productTypes)
+	} else if len(storeTypes) > 0 {
+		db = db.Where("store_type_id IN ?", storeTypes)
+	}
+	err := db.Find(&stores).Error
 	if err != nil {
 		return nil, err
 	}
