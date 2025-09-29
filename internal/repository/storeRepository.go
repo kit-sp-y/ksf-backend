@@ -65,6 +65,19 @@ func (r *StoreRepository) CreateStore(store *models.Store) error {
 	return nil
 }
 
+func (r *StoreRepository) GetStoreById(id string) (*models.Store, error) {
+	var store models.Store
+	result := r.DB.Preload("ProductType").Preload("StoreType").Preload("Booth").Where("id = ?", id).First(&store)
+
+	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+		return nil, nil
+	}
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return &store, nil
+}
+
 func (r *StoreRepository) FindStoreByName(name string) (*models.Store, error) {
 	var store models.Store
 	result := r.DB.Where("name = ?", name).First(&store)

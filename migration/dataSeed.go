@@ -87,6 +87,7 @@ func DataSeed(db *gorm.DB) {
 	db.Model(&users[11]).Update("StoreId", stores[3].Id)
 
 	booths := []models.Booth{
+		{Name: "M00", Status: models.Approved, StoreId: &stores[0].Id},
 		{Name: "M01", Status: models.Approved, StoreId: &stores[1].Id},
 		{Name: "M02", Status: models.Pending, StoreId: &stores[2].Id},
 		{Name: "M03", Status: models.Free, StoreId: nil},

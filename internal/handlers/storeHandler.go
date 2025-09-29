@@ -38,6 +38,30 @@ func (h *StoreHandler) GetStoresNoBooth(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(stores)
 }
 
+func (h *StoreHandler) GetStoreById(c *fiber.Ctx) error {
+	storeId := c.Params("id")
+	if storeId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+
+	store, err := h.Service.GetStoreById(storeId)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+
+	if store == nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"error": "store not found",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(store)
+}
+
 func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 	var storeRequest requests.CreateStoreRequest
 

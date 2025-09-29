@@ -65,6 +65,12 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	storeHandler := &handlers.StoreHandler{Service: storeService}
 	routes.StoreRoutes(app, storeHandler)
 
+	// Products
+	productRepo := &repository.ProductRepository{DB: db}
+	productService := &services.ProductService{Repo: productRepo}
+	productHandler := &handlers.ProductHandler{Service: productService}
+	routes.ProductRoutes(app, productHandler)
+
 	productTypeRepo := repository.ProductTypeRepository{DB: db}
 	productTypeService := services.NewProductTypeService(&productTypeRepo)
 	productTypeHandler := handlers.NewProductTypeHandler(productTypeService)
