@@ -12,7 +12,7 @@ type ProductRepository struct {
 func (r *ProductRepository) GetProductsByStoreId(storeId string) ([]models.Product, error) {
 	var products []models.Product
 	err := r.DB.Preload("Store").Preload("Store.StoreType").Preload("Store.ProductType").
-		Where("store_id = ?", storeId).Find(&products).Error
+		Where("store_id = ?", storeId).Select("id, name, description, price, image_url, store_id").Find(&products).Error
 	if err != nil {
 		return nil, err
 	}
