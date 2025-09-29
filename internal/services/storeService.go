@@ -78,6 +78,45 @@ func (s *StoreService) GetStoresNoBooth(storeTypes []string, productTypes []stri
 	return stores, nil
 }
 
+func (s *StoreService) GetStoreById(id string) (*responses.StoreHaveBoothResponse, error) {
+	store, err := s.Repo.GetStoreById(id)
+	if err != nil {
+		return nil, err
+	}
+	if store == nil {
+		return nil, nil
+	}
+
+	var boothResp *responses.BoothResponse
+	if store.Booth != nil {
+		boothResp = &responses.BoothResponse{
+			Id:     store.Booth.Id,
+			Name:   store.Booth.Name,
+			Status: store.Booth.Status,
+		}
+	}
+
+	var productTypeName, storeTypeName string
+	if store.ProductType != nil {
+		productTypeName = store.ProductType.Name
+	}
+	if store.StoreType != nil {
+		storeTypeName = store.StoreType.Name
+	}
+
+	storeResponse := &responses.StoreHaveBoothResponse{
+		Id:          store.Id,
+		Name:        store.Name,
+		IsSuspended: store.IsSuspended,
+		ProductType: productTypeName,
+		StoreType:   storeTypeName,
+		Image:       &store.Image,
+		Booth:       boothResp,
+	}
+
+	return storeResponse, nil
+}
+
 func (s *StoreService) CreateStore(store *requests.CreateStoreRequest) error {
 	existingStore, err := s.Repo.FindStoreByName(store.Name)
 	if err != nil {
@@ -88,10 +127,10 @@ func (s *StoreService) CreateStore(store *requests.CreateStoreRequest) error {
 	}
 
 	newStore := &models.Store{
-		Id:          utils.GenerateUUID(),
-		CreatedAt: 	 time.Now(),
-		Name:        store.Name,
-		StoreTypeId: store.StoreTypeId,
+		Id:            utils.GenerateUUID(),
+		CreatedAt:     time.Now(),
+		Name:          store.Name,
+		StoreTypeId:   store.StoreTypeId,
 		ProductTypeId: store.ProductTypeId,
 	}
 	return s.Repo.CreateStore(newStore)
