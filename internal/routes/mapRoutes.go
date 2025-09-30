@@ -8,6 +8,6 @@ import (
 
 func MapRoutes(app *fiber.App, mapHandler *handlers.MapHandler) {
 	api := app.Group("/api/maps")
-	api.Get("/", mapHandler.GetMaps, middleware.AdminOnly(), middleware.AuthRequired)
+	api.Get("/", mapHandler.GetMaps)
 	api.Post("/create", mapHandler.CreateMap, middleware.AdminOnly(), middleware.AuthRequired)
 }
