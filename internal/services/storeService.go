@@ -135,3 +135,45 @@ func (s *StoreService) CreateStore(store *requests.CreateStoreRequest) error {
 	}
 	return s.Repo.CreateStore(newStore)
 }
+
+func (s *StoreService) GetAllStores(isSuspended *bool) ([]responses.StoreHaveBoothResponse, error) {
+	modelStores, err := s.Repo.GetAllStores(isSuspended)
+	if err != nil {
+		return nil, err
+	}
+
+	var stores []responses.StoreHaveBoothResponse
+	for _, store := range modelStores {
+		var boothResp *responses.BoothResponse
+		if store.Booth != nil {
+			boothResp = &responses.BoothResponse{
+				Id:     store.Booth.Id,
+				Name:   store.Booth.Name,
+				Status: store.Booth.Status,
+			}
+		}
+
+		var productTypeName, storeTypeName string
+		if store.ProductType != nil {
+			productTypeName = store.ProductType.Name
+		}
+		if store.StoreType != nil {
+			storeTypeName = store.StoreType.Name
+		}
+
+		stores = append(stores, responses.StoreHaveBoothResponse{
+			Id:          store.Id,
+			Name:        store.Name,
+			IsSuspended: store.IsSuspended,
+			ProductType: productTypeName,
+			StoreType:   storeTypeName,
+			Image:       &store.Image,
+			Booth:       boothResp,
+		})
+	}
+	return stores, nil
+}
+
+func (s *StoreService) UpdateStoreSuspension(id string, isSuspended bool) error {
+	return s.Repo.UpdateStoreSuspension(id, isSuspended)
+}

@@ -111,3 +111,57 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 		"message": "ลงทะเบียนร้านค้าสำเร็จ",
 	})
 }
+
+func (h *StoreHandler) GetAllStores(c *fiber.Ctx) error {
+	isSuspendedParam := c.Query("IsSuspended")
+	var isSuspended *bool
+
+	if isSuspendedParam != "" {
+		if isSuspendedParam == "true" {
+			suspended := true
+			isSuspended = &suspended
+		} else if isSuspendedParam == "false" {
+			suspended := false
+			isSuspended = &suspended
+		}
+	}
+
+	stores, err := h.Service.GetAllStores(isSuspended)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "internal server error"})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(stores)
+}
+
+func (h *StoreHandler) UpdateStoreSuspension(c *fiber.Ctx) error {
+	storeId := c.Params("id")
+	if storeId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+
+	var req requests.UpdateStoreSuspensionRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "cannot parse JSON",
+		})
+	}
+
+	err := h.Service.UpdateStoreSuspension(storeId, req.IsSuspended)
+	if err != nil {
+		if err.Error() == "record not found" {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"error": "store not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "store suspension status updated successfully",
+	})
+}
