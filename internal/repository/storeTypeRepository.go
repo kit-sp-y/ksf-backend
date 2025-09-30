@@ -1,7 +1,7 @@
 package repository
 
 import (
-
+	"errors"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"gorm.io/gorm"
 )
@@ -18,8 +18,15 @@ func (r *StoreTypeRepository) GetStoreTypes() ([]models.StoreType, error) {
 	return storeTypes, nil
 }
 
-func (r *StoreTypeRepository) DeleteStoreType(id string, reason string) error {
-	return r.DB.Delete(&models.StoreType{}, "id = ?", id).Error
+func (r *StoreTypeRepository) GetStoreTypeByID(id string) (*models.StoreType, error) {
+	var st models.StoreType
+	if err := r.DB.Select("id", "name").First(&st, "id = ?", id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, gorm.ErrRecordNotFound
+		}
+		return nil, err
+	}
+	return &st, nil
 }
 
 func (r *StoreTypeRepository) UpdateStoreType(id string, name string) error {

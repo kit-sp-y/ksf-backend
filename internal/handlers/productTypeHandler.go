@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -27,13 +28,10 @@ func (h *ProductTypeHandler) GetProductTypes(c *fiber.Ctx) error {
 
 }
 
-type UpdateProductTypeRequest struct {
-	Name string `json:"name"`
-}
 
 func (h *ProductTypeHandler) UpdateProductType(c *fiber.Ctx) error {
 	id := c.Params("id")
-	var req UpdateProductTypeRequest
+	var req requests.UpdateProductTypeRequest
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
 	}
