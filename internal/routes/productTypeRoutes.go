@@ -10,7 +10,5 @@ func ProductTypeRoutes(app *fiber.App, productTypeHandler *handlers.ProductTypeH
 	api := app.Group("/api/product-types")
 
 	api.Get("/", productTypeHandler.GetProductTypes)
-	api.Post("/", middleware.AuthRequired, middleware.AdminOnly(), productTypeHandler.CreateProductType)
-	api.Delete("/:id", middleware.AuthRequired, middleware.AdminOnly(), productTypeHandler.DeleteProductType)
 	api.Put("/:id", middleware.AuthRequired, middleware.AdminOnly(), productTypeHandler.UpdateProductType)
 }

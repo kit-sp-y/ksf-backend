@@ -27,21 +27,6 @@ func (h *StoreTypeHandler) GetStoreTypes(c *fiber.Ctx) error {
 
 }
 
-func (h *StoreTypeHandler) DeleteStoreType(c *fiber.Ctx) error {
-	id := c.Params("id")
-	var req struct {
-		Reason string `json:"reason"`
-	}
-	if err := c.BodyParser(&req); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
-	}
-
-	if err := h.Service.DeleteStoreType(id, req.Reason); err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
-	}
-	return c.SendStatus(fiber.StatusNoContent)
-}
-
 type UpdateStoreTypeRequest struct {
 	Name string `json:"name"`
 }

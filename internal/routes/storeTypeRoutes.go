@@ -11,6 +11,5 @@ func StoreTypeRoutes(app *fiber.App, storeTypeHandler *handlers.StoreTypeHandler
     
     api.Get("/", storeTypeHandler.GetStoreTypes)
 	api.Post("/", middleware.AuthRequired, middleware.AdminOnly(), storeTypeHandler.CreateStoreType)
-    api.Delete("/:id", middleware.AuthRequired, middleware.AdminOnly(), storeTypeHandler.DeleteStoreType)
     api.Put("/:id", middleware.AuthRequired, middleware.AdminOnly(), storeTypeHandler.UpdateStoreType)
 }
