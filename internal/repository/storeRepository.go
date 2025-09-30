@@ -87,3 +87,32 @@ func (r *StoreRepository) FindStoreByName(name string) (*models.Store, error) {
 	}
 	return &store, nil
 }
+
+func (r *StoreRepository) GetAllStores(isSuspended *bool) ([]models.Store, error) {
+	var stores []models.Store
+	db := r.DB.Preload("Booth").Preload("ProductType").Preload("StoreType")
+
+	if isSuspended != nil {
+		db = db.Where("is_suspended = ?", *isSuspended)
+	}
+
+	err := db.Find(&stores).Error
+	if err != nil {
+		return nil, err
+	}
+	return stores, nil
+}
+
+func (r *StoreRepository) UpdateStoreSuspension(id string, isSuspended bool) error {
+	result := r.DB.Model(&models.Store{}).Where("id = ?", id).Update("is_suspended", isSuspended)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+}
