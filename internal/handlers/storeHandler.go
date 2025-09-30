@@ -111,3 +111,13 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 		"message": "ลงทะเบียนร้านค้าสำเร็จ",
 	})
 }
+
+func (h *StoreHandler) GetStores(c *fiber.Ctx) error {
+	stores, err := h.Service.GetStores()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(stores)
+}

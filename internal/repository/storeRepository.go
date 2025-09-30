@@ -48,6 +48,18 @@ func (r *StoreRepository) GetStoresNoBooth(storeTypes []string, productTypes []s
 	return stores, nil
 }
 
+func (r *StoreRepository) GetStores() ([]models.Store, error) {
+	var stores []models.Store
+	err := r.DB.
+		Preload("ProductType").
+		Preload("StoreType").
+		Find(&stores).Error
+	if err != nil {
+		return nil, err
+	}
+	return stores, nil
+}
+
 func (r *StoreRepository) CreateStore(store *models.Store) error {
 	model, err := mappers.FromStoreToModel(store)
 	if model == nil {

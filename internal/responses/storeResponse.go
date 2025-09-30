@@ -20,6 +20,7 @@ type StoreNoBoothResponse struct {
 	Booth       *BoothResponse `json:"booth,omitempty"`
 }
 
+
 type StoreResponse struct {
 	Id          string         `json:"id"`
 	Name        string         `json:"name"`

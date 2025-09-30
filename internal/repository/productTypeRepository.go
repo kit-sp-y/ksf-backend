@@ -17,4 +17,18 @@ func (r *ProductTypeRepository) GetProductTypes() ([]models.ProductType, error) 
 	return productTypes, nil
 }
 
+func (r *ProductTypeRepository) DeleteProductType(id string) error {
+	result := r.DB.Delete(&models.ProductType{}, "id = ?", id)
+	return result.Error
+}
+
+func (r *ProductTypeRepository) UpdateProductType(id string, name string) error {
+	result := r.DB.Model(&models.ProductType{}).Where("id = ?", id).Update("name", name)
+	return result.Error
+}
+
+func (r *ProductTypeRepository) CreateProductType(productType *models.ProductType) error {
+	return r.DB.Create(productType).Error
+}
+
 
