@@ -1,12 +1,13 @@
 package routes
 
 import (
-	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/handlers"
-	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/middleware"
-	"github.com/gofiber/fiber/v2"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/handlers"
+    "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/middleware"
+    "github.com/gofiber/fiber/v2"
 )
 
 func StoreRoutes(app *fiber.App, storeHandler *handlers.StoreHandler) {
+
 	stores := app.Group("/api")
 	stores.Post("/stores-have-booth", storeHandler.GetStoresHaveBooth)
 	stores.Post("/stores-no-booth", middleware.AuthRequired, middleware.AllRoles(), storeHandler.GetStoresNoBooth)
@@ -15,4 +16,4 @@ func StoreRoutes(app *fiber.App, storeHandler *handlers.StoreHandler) {
 
 	stores.Get("/stores", middleware.AuthRequired, middleware.AdminOnly(), storeHandler.GetAllStores)
 	stores.Patch("/stores/:id", middleware.AuthRequired, middleware.AdminOnly(), storeHandler.UpdateStoreSuspension)
-}
+

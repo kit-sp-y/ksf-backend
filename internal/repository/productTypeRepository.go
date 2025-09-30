@@ -17,4 +17,9 @@ func (r *ProductTypeRepository) GetProductTypes() ([]models.ProductType, error) 
 	return productTypes, nil
 }
 
+func (r *ProductTypeRepository) UpdateProductType(id string, name string) error {
+	result := r.DB.Model(&models.ProductType{}).Where("id = ?", id).Update("name", name)
+	return result.Error
+}
+
 

@@ -110,6 +110,9 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
 		"message": "ลงทะเบียนร้านค้าสำเร็จ",
 	})
+
+}
+
 }
 
 func (h *StoreHandler) GetAllStores(c *fiber.Ctx) error {
@@ -165,3 +168,4 @@ func (h *StoreHandler) UpdateStoreSuspension(c *fiber.Ctx) error {
 		"message": "store suspension status updated successfully",
 	})
 }
+

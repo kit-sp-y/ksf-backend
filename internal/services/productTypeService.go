@@ -31,3 +31,9 @@ func (s *ProductTypeService) GetProductTypes() ([]responses.ProductTypeResponse,
 
 	return response, nil
 }
+
+
+
+func (s *ProductTypeService) UpdateProductType(id string, name string) error {
+	return s.Repo.UpdateProductType(id, name)
+}
