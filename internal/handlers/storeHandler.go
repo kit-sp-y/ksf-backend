@@ -113,8 +113,6 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 
 }
 
-}
-
 func (h *StoreHandler) GetAllStores(c *fiber.Ctx) error {
 	isSuspendedParam := c.Query("IsSuspended")
 	var isSuspended *bool
