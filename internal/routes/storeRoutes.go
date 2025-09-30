@@ -7,9 +7,13 @@ import (
 )
 
 func StoreRoutes(app *fiber.App, storeHandler *handlers.StoreHandler) {
-    stores := app.Group("/api")
-    stores.Post("/stores-have-booth", storeHandler.GetStoresHaveBooth)
-    stores.Post("/stores-no-booth", middleware.AuthRequired, middleware.AllRoles(), storeHandler.GetStoresNoBooth)
-    stores.Get("/stores/:id", storeHandler.GetStoreById)
-    stores.Post("/create-store", middleware.AuthRequired, middleware.AllRoles(), storeHandler.CreateStore)
-}
+
+	stores := app.Group("/api")
+	stores.Post("/stores-have-booth", storeHandler.GetStoresHaveBooth)
+	stores.Post("/stores-no-booth", middleware.AuthRequired, middleware.AllRoles(), storeHandler.GetStoresNoBooth)
+	stores.Get("/stores/:id", storeHandler.GetStoreById)
+	stores.Post("/create-store", middleware.AuthRequired, middleware.AllRoles(), storeHandler.CreateStore)
+
+	stores.Get("/stores", middleware.AuthRequired, middleware.AdminOnly(), storeHandler.GetAllStores)
+	stores.Patch("/stores/:id", middleware.AuthRequired, middleware.AdminOnly(), storeHandler.UpdateStoreSuspension)
+

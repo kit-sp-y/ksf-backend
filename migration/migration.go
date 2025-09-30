@@ -20,6 +20,7 @@ func AutoMigrate(db *gorm.DB) {
 		&models.Key{},
 		&models.Notification{},
 		&models.TokenBlacklist{},
+		&models.Map{},
 	); err != nil {
 		log.Fatalf("Error occurred while automigrating: %v", err)
 	}

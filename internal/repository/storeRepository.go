@@ -17,11 +17,13 @@ func (r *StoreRepository) GetStoresHaveBooth(storeTypes []string, productTypes [
 	db := r.DB.Preload("Booth").Preload("ProductType").Preload("StoreType")
 	db = db.Joins("JOIN booths ON booths.store_id = stores.id").Group("stores.id")
 	if len(productTypes) > 0 && len(storeTypes) > 0 {
-		db = db.Where("product_type_id IN ? AND store_type_id IN ?", productTypes, storeTypes)
+		db = db.Where("product_type_id IN ? AND store_type_id IN ? AND is_suspended = ?", productTypes, storeTypes, false)
 	} else if len(productTypes) > 0 {
-		db = db.Where("product_type_id IN ?", productTypes)
+		db = db.Where("product_type_id IN ? AND is_suspended = ?", productTypes, false)
 	} else if len(storeTypes) > 0 {
-		db = db.Where("store_type_id IN ?", storeTypes)
+		db = db.Where("store_type_id IN ? AND is_suspended = ?", storeTypes, false)
+	} else {
+		db = db.Where("is_suspended = ?", false)
 	}
 	err := db.Find(&stores).Error
 	if err != nil {
@@ -35,11 +37,13 @@ func (r *StoreRepository) GetStoresNoBooth(storeTypes []string, productTypes []s
 	db := r.DB.Preload("Booth").Preload("ProductType").Preload("StoreType")
 	db = db.Joins("LEFT JOIN booths ON booths.store_id = stores.id").Group("stores.id").Where("booths.id IS NULL")
 	if len(productTypes) > 0 && len(storeTypes) > 0 {
-		db = db.Where("product_type_id IN ? AND store_type_id IN ?", productTypes, storeTypes)
+		db = db.Where("product_type_id IN ? AND store_type_id IN ? AND is_suspended = ?", productTypes, storeTypes, false)
 	} else if len(productTypes) > 0 {
-		db = db.Where("product_type_id IN ?", productTypes)
+		db = db.Where("product_type_id IN ? AND is_suspended = ?", productTypes, false)
 	} else if len(storeTypes) > 0 {
-		db = db.Where("store_type_id IN ?", storeTypes)
+		db = db.Where("store_type_id IN ? AND is_suspended = ?", storeTypes, false)
+	} else {
+		db = db.Where("is_suspended = ?", false)
 	}
 	err := db.Find(&stores).Error
 	if err != nil {
@@ -86,4 +90,33 @@ func (r *StoreRepository) FindStoreByName(name string) (*models.Store, error) {
 		return nil, nil
 	}
 	return &store, nil
+}
+
+func (r *StoreRepository) GetAllStores(isSuspended *bool) ([]models.Store, error) {
+	var stores []models.Store
+	db := r.DB.Preload("Booth").Preload("ProductType").Preload("StoreType")
+
+	if isSuspended != nil {
+		db = db.Where("is_suspended = ?", *isSuspended)
+	}
+
+	err := db.Find(&stores).Error
+	if err != nil {
+		return nil, err
+	}
+	return stores, nil
+}
+
+func (r *StoreRepository) UpdateStoreSuspension(id string, isSuspended bool) error {
+	result := r.DB.Model(&models.Store{}).Where("id = ?", id).Update("is_suspended", isSuspended)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
 }

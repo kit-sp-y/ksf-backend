@@ -87,6 +87,10 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	dashboardRepo := &repository.DashboardRepository{DB: db}
 	dashboardService := &services.DashboardService{Repo: dashboardRepo}
 	dashboardHandler := &handlers.DashboardHandler{Service: dashboardService}
+	mapRepo := repository.NewMapRepository(db)
+	mapService := services.NewMapService(mapRepo)
+	mapHandler := handlers.NewMapHandler(mapService)
+	routes.MapRoutes(app, mapHandler)
 	routes.DashboardRoutes(app, dashboardHandler)
 	routes.KeyRoutes(app, keyHandler)
 	return app
