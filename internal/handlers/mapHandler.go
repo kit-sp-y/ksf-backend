@@ -39,3 +39,39 @@ func (h *MapHandler) CreateMap(c *fiber.Ctx) error {
 	}
 	return c.Status(fiber.StatusCreated).JSON(mapResp)
 }
+
+func (h *MapHandler) UpdateMap(c *fiber.Ctx) error {
+	id := c.Params("id")
+	var req requests.UpdateMapRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "ข้อมูลไม่ถูกต้อง",
+		})
+	}
+	mapResp, err := h.Service.UpdateMap(id, req)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ไม่สามารถแก้ไขแผนที่ได้",
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(mapResp)
+}
+
+func (h *MapHandler) DeleteAllMaps(c *fiber.Ctx) error {
+	if err := h.Service.DeleteAllMaps(); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ไม่สามารถลบแผนที่ทั้งหมดได้",
+		})
+	}
+	return c.SendStatus(fiber.StatusNoContent)
+}
+
+func (h *MapHandler) DeleteMapById(c *fiber.Ctx) error {
+	id := c.Params("id")
+	if err := h.Service.DeleteMapById(id); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ไม่สามารถลบแผนที่ได้",
+		})
+	}
+	return c.SendStatus(fiber.StatusNoContent)
+}
