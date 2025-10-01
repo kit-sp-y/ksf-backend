@@ -9,4 +9,7 @@ func ProductRoutes(app *fiber.App, productHandler *handlers.ProductHandler) {
 	products := app.Group("/api")
 	products.Get("/stores/:storeId/products", productHandler.GetProductsByStoreId)
 	products.Get("/products/:id", productHandler.GetProductById)
+	products.Post("/create-product", productHandler.CreateProduct)
+	products.Put("/products/:id", productHandler.UpdateProduct)
+	products.Delete("/products/:id", productHandler.DeleteProduct)
 }

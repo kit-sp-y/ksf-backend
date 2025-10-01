@@ -29,6 +29,7 @@ func ToUserResponse(user *models.User) *responses.UserResponse {
 		Role:            string(user.Role),
 		Faculty:         facultyName,
 		ProfileImageURL: user.ProfileImageURL,
+		StoreId:         user.StoreId,
 	}
 }
 

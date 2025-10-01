@@ -130,8 +130,3 @@ func (r *UserRepository) UpdateUser(user *models.User) error {
     result := r.DB.Save(user)
     return result.Error
 }
-func (r *UserRepository) AddStoreToUser(userID string, storeID string) error {
-	return r.DB.Model(&models.User{}).Where("id = ?", userID).Updates(map[string]interface{}{
-		"store_id": storeID,
-	}).Error
-}
