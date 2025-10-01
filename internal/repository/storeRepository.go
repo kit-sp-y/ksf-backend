@@ -92,11 +92,29 @@ func (r *StoreRepository) FindStoreByName(name string) (*models.Store, error) {
 	return &store, nil
 }
 
-func (r *StoreRepository) GetAllStores(isSuspended *bool) ([]models.Store, error) {
+func (r *StoreRepository) GetAllStores(storeTypes []string, productTypes []string, isSuspended *bool) ([]models.Store, error) {
 	var stores []models.Store
 	db := r.DB.Preload("Booth").Preload("ProductType").Preload("StoreType")
 
-	if isSuspended != nil {
+	if len(productTypes) > 0 && len(storeTypes) > 0 {
+		if isSuspended != nil {
+			db = db.Where("product_type_id IN ? AND store_type_id IN ? AND is_suspended = ?", productTypes, storeTypes, *isSuspended)
+		} else {
+			db = db.Where("product_type_id IN ? AND store_type_id IN ?", productTypes, storeTypes)
+		}
+	} else if len(productTypes) > 0 {
+		if isSuspended != nil {
+			db = db.Where("product_type_id IN ? AND is_suspended = ?", productTypes, *isSuspended)
+		} else {
+			db = db.Where("product_type_id IN ?", productTypes)
+		}
+	} else if len(storeTypes) > 0 {
+		if isSuspended != nil {
+			db = db.Where("store_type_id IN ? AND is_suspended = ?", storeTypes, *isSuspended)
+		} else {
+			db = db.Where("store_type_id IN ?", storeTypes)
+		}
+	} else if isSuspended != nil {
 		db = db.Where("is_suspended = ?", *isSuspended)
 	}
 
