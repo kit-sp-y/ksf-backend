@@ -10,7 +10,7 @@ func MapRoutes(app *fiber.App, mapHandler *handlers.MapHandler) {
 	api := app.Group("/api/maps")
 	api.Get("/", mapHandler.GetMaps)
 	api.Post("/create", middleware.AuthRequired, middleware.AdminOnly(), mapHandler.CreateMap)
-	api.Put("/edit/:id", middleware.AuthRequired, middleware.AdminOnly(), mapHandler.UpdateMap)
+	api.Put("/update/:id", middleware.AuthRequired, middleware.AdminOnly(), mapHandler.UpdateMap)
 	api.Delete("/delete-all", middleware.AuthRequired, middleware.AdminOnly(), mapHandler.DeleteAllMaps)
 	api.Delete("/delete/:id", middleware.AuthRequired, middleware.AdminOnly(), mapHandler.DeleteMapById)
 }
