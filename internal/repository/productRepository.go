@@ -31,3 +31,15 @@ func (r *ProductRepository) GetProductById(id string) (*models.Product, error) {
 	}
 	return &product, nil
 }
+
+func (r *ProductRepository) CreateProduct(product *models.Product) error {
+	return r.DB.Create(product).Error
+}
+
+func (r *ProductRepository) UpdateProduct(product *models.Product) error {
+	return r.DB.Save(product).Error
+}
+
+func (r *ProductRepository) DeleteProduct(id string) error {
+	return r.DB.Unscoped().Delete(&models.Product{}, "id = ?", id).Error
+}

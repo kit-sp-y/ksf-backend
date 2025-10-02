@@ -72,6 +72,7 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 	}
 
 	keyRepo := &repository.KeyRepository{DB: h.Service.Repo.DB}
+	userRepo := &repository.UserRepository{DB: h.Service.Repo.DB}
 
 	key, err := keyRepo.FindKey(storeRequest.Key)
 	if err != nil {
@@ -101,6 +102,21 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 	}
 
 	err = keyRepo.ChangeKeyUsage(storeRequest.Key, store.Id)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+
+	user , err := userRepo.GetUserByID(storeRequest.UserId)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+
+	user.StoreId = &store.Id
+	err = userRepo.UpdateUser(user)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "internal server error",
