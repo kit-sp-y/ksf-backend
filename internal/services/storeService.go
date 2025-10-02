@@ -78,7 +78,7 @@ func (s *StoreService) GetStoresNoBooth(storeTypes []string, productTypes []stri
 	return stores, nil
 }
 
-func (s *StoreService) GetStoreById(id string) (*responses.StoreHaveBoothResponse, error) {
+func (s *StoreService) GetStoreById(id string) (*responses.StoreResponse, error) {
 	store, err := s.Repo.GetStoreById(id)
 	if err != nil {
 		return nil, err
@@ -96,22 +96,36 @@ func (s *StoreService) GetStoreById(id string) (*responses.StoreHaveBoothRespons
 		}
 	}
 
-	var productTypeName, storeTypeName string
+	var productTypeName, storeTypeName *string
 	if store.ProductType != nil {
-		productTypeName = store.ProductType.Name
+		productTypeName = &store.ProductType.Name
 	}
 	if store.StoreType != nil {
-		storeTypeName = store.StoreType.Name
+		storeTypeName = &store.StoreType.Name
 	}
 
-	storeResponse := &responses.StoreHaveBoothResponse{
-		Id:          store.Id,
-		Name:        store.Name,
-		IsSuspended: store.IsSuspended,
-		ProductType: productTypeName,
-		StoreType:   storeTypeName,
-		Image:       &store.Image,
-		Booth:       boothResp,
+	var deletedAt *string
+	if store.DeletedAt.Valid {
+		str := store.DeletedAt.Time.Format("2006-01-02T15:04:05Z07:00")
+		deletedAt = &str
+	}
+
+	storeResponse := &responses.StoreResponse{
+		Id:            store.Id,
+		CreatedAt:     store.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		UpdatedAt:     store.UpdatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		DeletedAt:     deletedAt,
+		Name:          store.Name,
+		Description:   store.Description,
+		Location:      store.Location,
+		Image:         store.Image,
+		IsSuspended:   store.IsSuspended,
+		ProductTypeId: store.ProductTypeId,
+		ProductType:   productTypeName,
+		StoreTypeId:   store.StoreTypeId,
+		StoreType:     storeTypeName,
+		Booth:         boothResp,
+		// Users:      // ใส่ถ้ามีข้อมูล users
 	}
 
 	return storeResponse, nil
@@ -136,13 +150,13 @@ func (s *StoreService) CreateStore(store *requests.CreateStoreRequest) error {
 	return s.Repo.CreateStore(newStore)
 }
 
-func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]responses.StoreHaveBoothResponse, error) {
+func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]responses.StoreResponse, error) {
 	modelStores, err := s.Repo.GetAllStores(req.StoreTypes, req.ProductTypes, req.IsSuspended)
 	if err != nil {
 		return nil, err
 	}
 
-	var stores []responses.StoreHaveBoothResponse
+	var stores []responses.StoreResponse
 	for _, store := range modelStores {
 		var boothResp *responses.BoothResponse
 		if store.Booth != nil {
@@ -153,23 +167,38 @@ func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]respon
 			}
 		}
 
-		var productTypeName, storeTypeName string
+		var productTypeName, storeTypeName *string
 		if store.ProductType != nil {
-			productTypeName = store.ProductType.Name
+			productTypeName = &store.ProductType.Name
 		}
 		if store.StoreType != nil {
-			storeTypeName = store.StoreType.Name
+			storeTypeName = &store.StoreType.Name
 		}
 
-		stores = append(stores, responses.StoreHaveBoothResponse{
-			Id:          store.Id,
-			Name:        store.Name,
-			IsSuspended: store.IsSuspended,
-			ProductType: productTypeName,
-			StoreType:   storeTypeName,
-			Image:       &store.Image,
-			Booth:       boothResp,
-		})
+		var deletedAt *string
+		if store.DeletedAt.Valid {
+			str := store.DeletedAt.Time.Format("2006-01-02T15:04:05Z07:00")
+			deletedAt = &str
+		}
+
+		storeResp := responses.StoreResponse{
+			Id:            store.Id,
+			CreatedAt:     store.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+			UpdatedAt:     store.UpdatedAt.Format("2006-01-02T15:04:05Z07:00"),
+			DeletedAt:     deletedAt,
+			Name:          store.Name,
+			Description:   store.Description,
+			Location:      store.Location,
+			Image:         store.Image,
+			IsSuspended:   store.IsSuspended,
+			ProductTypeId: store.ProductTypeId,
+			ProductType:   productTypeName,
+			StoreTypeId:   store.StoreTypeId,
+			StoreType:     storeTypeName,
+			Booth:         boothResp,
+			// Users:      // ใส่ถ้ามีข้อมูล users
+		}
+		stores = append(stores, storeResp)
 	}
 	return stores, nil
 }
