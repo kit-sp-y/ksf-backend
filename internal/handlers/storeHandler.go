@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
-	requests "github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
 	"github.com/gofiber/fiber/v2"
 )
@@ -130,24 +130,14 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 }
 
 func (h *StoreHandler) GetAllStores(c *fiber.Ctx) error {
-	isSuspendedParam := c.Query("IsSuspended")
-	var isSuspended *bool
-
-	if isSuspendedParam != "" {
-		if isSuspendedParam == "true" {
-			suspended := true
-			isSuspended = &suspended
-		} else if isSuspendedParam == "false" {
-			suspended := false
-			isSuspended = &suspended
-		}
+	var req requests.GetAllStoresRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "cannot parse JSON"})
 	}
-
-	stores, err := h.Service.GetAllStores(isSuspended)
+	stores, err := h.Service.GetAllStores(&req)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "internal server error"})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-
 	return c.Status(fiber.StatusOK).JSON(stores)
 }
 
@@ -182,4 +172,3 @@ func (h *StoreHandler) UpdateStoreSuspension(c *fiber.Ctx) error {
 		"message": "store suspension status updated successfully",
 	})
 }
-

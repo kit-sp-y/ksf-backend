@@ -11,3 +11,9 @@ type CreateStoreRequest struct {
 type UpdateStoreSuspensionRequest struct {
 	IsSuspended bool `json:"is_suspended"`
 }
+
+type GetAllStoresRequest struct {
+    IsSuspended  *bool    `json:"is_suspended"`
+    StoreTypes   []string `json:"store_types"`
+    ProductTypes []string `json:"product_types"`
+}

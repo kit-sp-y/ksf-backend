@@ -136,8 +136,8 @@ func (s *StoreService) CreateStore(store *requests.CreateStoreRequest) error {
 	return s.Repo.CreateStore(newStore)
 }
 
-func (s *StoreService) GetAllStores(isSuspended *bool) ([]responses.StoreHaveBoothResponse, error) {
-	modelStores, err := s.Repo.GetAllStores(isSuspended)
+func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]responses.StoreHaveBoothResponse, error) {
+	modelStores, err := s.Repo.GetAllStores(req.StoreTypes, req.ProductTypes, req.IsSuspended)
 	if err != nil {
 		return nil, err
 	}
