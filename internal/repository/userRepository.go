@@ -81,14 +81,6 @@ func (r *UserRepository) FindByPhoneNumber(ctx context.Context, phoneNumber stri
 	return mappers.ToUserResponse(&user), nil
 }
 
-func (r *UserRepository) GetUsers() ([]models.User, error) {
-	var users []models.User
-	if err := r.DB.Select("Id", "StudentID", "Email", "Name", "Role", "ProfileImageURL", "PhoneNumber", "Year").Find(&users).Error; err != nil {
-		return nil, err
-	}
-	return users, nil
-}
-
 func (r *UserRepository) GetUserByEmail(email string) (*models.User, error) {
 	var user models.User
 	err := r.DB.
@@ -115,18 +107,22 @@ func (r *UserRepository) GetUserByID(id string) (*models.User, error) {
 	return &user, nil
 }
 
-func (r *UserRepository) GetUserByStudentID(studentID string) (*models.User, error) {
-	var user models.User
-	err := r.DB.
-		Where("student_id = ?", studentID).
-		First(&user).Error
-	if err != nil {
-		return nil, err
-	}
-	return &user, nil
-}
-
 func (r *UserRepository) UpdateUser(user *models.User) error {
     result := r.DB.Save(user)
     return result.Error
+}
+
+func (r *UserRepository) GetUsersByStoreID(storeID string) ([]models.User, error) {
+    var users []models.User
+    err := r.DB.
+        Preload("Department").
+        Preload("Department.Faculties").
+        Where("store_id = ?", storeID).
+        Find(&users).Error
+
+    if err != nil {
+        return nil, err
+    }
+
+    return users, nil
 }
