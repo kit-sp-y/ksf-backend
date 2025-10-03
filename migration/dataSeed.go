@@ -87,16 +87,16 @@ func DataSeed(db *gorm.DB) {
 	db.Model(&users[11]).Update("StoreId", stores[3].Id)
 
 	booths := []models.Booth{
-		{Name: "M00", Status: models.Approved, StoreId: &stores[0].Id},
-		{Name: "M01", Status: models.Approved, StoreId: &stores[1].Id},
-		{Name: "M02", Status: models.Pending, StoreId: &stores[2].Id},
-		{Name: "M03", Status: models.Free, StoreId: nil},
-		{Name: "M04", Status: models.Free, StoreId: nil},
-		{Name: "M05", Status: models.Approved, StoreId: &stores[5].Id},
-		{Name: "M06", Status: models.Approved, StoreId: &stores[6].Id},
-		{Name: "M07", Status: models.Approved, StoreId: &stores[7].Id},
-		{Name: "M08", Status: models.Approved, StoreId: &stores[8].Id},
-		{Name: "M09", Status: models.Approved, StoreId: &stores[9].Id},
+		{Name: "M-00", Status: models.Approved, StoreId: &stores[0].Id},
+		{Name: "M-01", Status: models.Approved, StoreId: &stores[1].Id},
+		{Name: "M-02", Status: models.Pending, StoreId: &stores[2].Id},
+		{Name: "M-03", Status: models.Free, StoreId: nil},
+		{Name: "M-04", Status: models.Free, StoreId: nil},
+		{Name: "M-05", Status: models.Approved, StoreId: &stores[5].Id},
+		{Name: "M-06", Status: models.Approved, StoreId: &stores[6].Id},
+		{Name: "M-07", Status: models.Approved, StoreId: &stores[7].Id},
+		{Name: "M-08", Status: models.Approved, StoreId: &stores[8].Id},
+		{Name: "M-09", Status: models.Approved, StoreId: &stores[9].Id},
 	}
 	db.Create(&booths)
 
