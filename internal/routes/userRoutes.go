@@ -8,5 +8,6 @@ import (
 
 func UserRoutes(app *fiber.App, userHandler *handlers.UserHandler) {
 	api := app.Group("/api/user")
-	api.Post("/change-profile", middleware.AuthRequired, userHandler.ChangeProfile)
+	api.Post("/change-profile", middleware.AuthRequired, middleware.AllRoles(), userHandler.ChangeProfile)
+	api.Get("/store/:id", middleware.AuthRequired, middleware.AllRoles(), userHandler.GetMemberFromStore)
 }

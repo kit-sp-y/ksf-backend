@@ -31,3 +31,20 @@ func (h *UserHandler) ChangeProfile(c *fiber.Ctx) error {
 		"message":   "Upload successful",
 	})
 }
+
+func (h *UserHandler) GetMemberFromStore(c *fiber.Ctx) error {
+	storeID := c.Params("id")
+	if storeID == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+
+	res, err := h.Service.GetMemberFromStore(storeID)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"users":         res.Users,
+	})
+}

@@ -19,3 +19,17 @@ type UserResponse struct {
 	ProfileImageURL string `json:"profile_image_url"`
 	StoreId         *string `json:"store_id,omitempty"`
 }
+
+type ShowUserResponse struct {
+	StudentID   string  `json:"student_id"`
+	Name        string  `json:"name"`
+	Department  string  `json:"department"`
+	Faculty     string  `json:"faculty"`
+	Year        int     `json:"year"`
+	ProfileImageURL string `json:"profile_image_url"`
+	Role       string  `json:"role"`
+}
+
+type MemberResponse struct {
+	Users []ShowUserResponse `json:"users"`
+}
