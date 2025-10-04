@@ -16,6 +16,18 @@ func NewFacultiesRepository(db *gorm.DB) *FacultiesRepository {
 	}
 }
 
+func (r *FacultiesRepository) GetFacultiesById(id string) (*models.Faculties, error) {
+	var faculties models.Faculties
+	err := r.DB.Where("id = ?", id).First(&faculties).Error
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &faculties, nil
+}
+
 func (r *FacultiesRepository) FindFacultiesByFacultiesCode(code string) (*models.Faculties, error) {
 	var faculties models.Faculties
 	err := r.DB.Where("faculties_code = ?", code).First(&faculties).Error
@@ -46,6 +58,17 @@ func (r *FacultiesRepository) GetFaculties() ([]models.Faculties, error) {
 		return nil, err
 	}
 	return faculties, nil
+}
+func (r *FacultiesRepository) FindFacultiesById(id string) (*models.Faculties, error) {
+	var faculties models.Faculties
+	err := r.DB.Where("id = ?", id).First(&faculties).Error
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &faculties, nil
 }
 
 func (r *FacultiesRepository) CreateFaculties(faculties *models.Faculties) error {
