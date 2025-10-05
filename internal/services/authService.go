@@ -3,7 +3,6 @@ package services
 import (
 	"context"
 	"errors"
-	"time"
 	"fmt"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
@@ -12,17 +11,20 @@ import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services/mappers"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
 	"golang.org/x/crypto/bcrypt"
+	"time"
 )
 
 type AuthService struct {
-	Repo               *repository.UserRepository
-	TokenBlacklistRepo *repository.TokenBlacklistRepository
+	Repo                *repository.UserRepository
+	TokenBlacklistRepo  *repository.TokenBlacklistRepository
+	NotificationService *NotificationService
 }
 
-func NewAuthService(repo *repository.UserRepository, tokenBlacklistRepo *repository.TokenBlacklistRepository) *AuthService {
+func NewAuthService(repo *repository.UserRepository, tokenBlacklistRepo *repository.TokenBlacklistRepository, notificationService *NotificationService) *AuthService {
 	return &AuthService{
-		Repo:               repo,
-		TokenBlacklistRepo: tokenBlacklistRepo,
+		Repo:                repo,
+		TokenBlacklistRepo:  tokenBlacklistRepo,
+		NotificationService: notificationService,
 	}
 }
 
@@ -79,6 +81,14 @@ func (s *AuthService) Register(ctx context.Context, in *requests.RegisterRequest
 	if err != nil {
 		return errors.New("failed to create user: " + err.Error())
 	}
+
+	notiReq := requests.CreateNotificationRequest{
+		Message: "สมัครสมาชิกสำเร็จ",
+		Title:   "Welcome!",
+		UserId:  &user.Id,
+	}
+	_, _ = s.NotificationService.CreateNotification(notiReq)
+
 	return nil
 }
 func (s *AuthService) Login(email, password string) (*responses.LoginResponse, string, error) {
@@ -150,7 +160,6 @@ func (s *AuthService) RefreshTokenWithRotation(ctx context.Context, oldRefreshTo
 	if err != nil {
 		return nil, "", errors.New("user not found")
 	}
-	
 
 	// Blacklist the old refresh token
 	if s.TokenBlacklistRepo != nil {
