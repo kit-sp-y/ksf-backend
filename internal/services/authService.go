@@ -3,7 +3,6 @@ package services
 import (
 	"context"
 	"errors"
-	"fmt"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
@@ -110,8 +109,7 @@ func (s *AuthService) Login(email, password string) (*responses.LoginResponse, s
 	if err != nil {
 		return nil, "", errors.New("failed to generate refresh token")
 	}
-	fmt.Print("user = ", user)
-	// ใช้ mappers เพื่อคืนข้อมูล user
+
 	userResp := mappers.ToUserResponse(user)
 
 	loginResponse := &responses.LoginResponse{

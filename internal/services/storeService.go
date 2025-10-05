@@ -2,7 +2,6 @@ package services
 
 import (
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
@@ -215,7 +214,7 @@ func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]respon
 }
 
 func (s *StoreService) UpdateStoreSuspension(id string, isSuspended bool, reason string) error {
-	fmt.Println("UpdateStoreSuspension called with id:", id, "isSuspended:", isSuspended, "reason:", reason)
+
 	err := s.Repo.UpdateStoreSuspension(id, isSuspended)
 	if err != nil {
 		return err
