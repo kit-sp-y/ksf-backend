@@ -62,12 +62,32 @@ func (s *ProductService) UpdateProduct(id string, req *requests.ProductRequest) 
 	if err != nil {
 		return nil, err
 	}
-	
+
+	if req.Name != "" {
+		product.Name = req.Name
+	}
+	if req.Description != "" {
+		product.Description = req.Description
+	}
+	if req.Price != 0 {
+		product.Price = req.Price
+	}
+	if req.ImageURL != "" {
+		product.ImageURL = req.ImageURL
+	}
+	product.StoreId = req.StoreId
 	err = s.Repo.UpdateProduct(product)
 	if err != nil {
 		return nil, err
 	}
-	return mappers.ToProductResponse(product), nil
+	return &responses.ProductResponse{
+		Id:          id,
+		Name:        product.Name,
+		Description: product.Description,
+		Price:       product.Price,
+		ImageURL:    product.ImageURL,
+		StoreId:     product.StoreId,
+	}, nil
 }
 
 func (s *ProductService) DeleteProduct(id string) error {

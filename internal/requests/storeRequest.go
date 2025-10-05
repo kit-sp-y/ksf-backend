@@ -17,3 +17,10 @@ type GetAllStoresRequest struct {
     StoreTypes   []string `json:"store_types"`
     ProductTypes []string `json:"product_types"`
 }
+
+type UpdateStoreRequest struct {
+	Name          *string `json:"name"`
+	Description   *string `json:"description"`
+	ProductTypeId *string `json:"product_type_id"`
+	StoreTypeId   *string `json:"store_type_id"`
+}
