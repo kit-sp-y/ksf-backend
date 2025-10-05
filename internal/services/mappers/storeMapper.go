@@ -5,11 +5,11 @@ import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/responses"
 )
 
-func ToStoreResponse(store *models.Store) *responses.StoreResponse {
+func ToStoreResponse(store *models.Store) *responses.CreateStoreResponse {
 	if store == nil {
 		return nil
 	}
-	return &responses.StoreResponse{
+	return &responses.CreateStoreResponse{
 		Id:          store.Id,
 		Name:        store.Name,
 		StoreTypeId: store.StoreTypeId,

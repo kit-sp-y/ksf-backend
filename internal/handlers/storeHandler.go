@@ -108,7 +108,7 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 		})
 	}
 
-	user , err := userRepo.GetUserByID(storeRequest.UserId)
+	user, err := userRepo.GetUserByID(storeRequest.UserId)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "internal server error",
@@ -138,7 +138,7 @@ func (h *StoreHandler) GetAllStores(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-	return c.Status(fiber.StatusOK).JSON(stores)
+	return c.JSON(stores)
 }
 
 func (h *StoreHandler) UpdateStoreSuspension(c *fiber.Ctx) error {

@@ -48,15 +48,15 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	routes.UserRoutes(app, userHandler)
 
 	// Faculties
-    facultiesRepo := repository.NewFacultiesRepository(db)
-    facultiesService := services.NewFacultiesService(facultiesRepo)
-    facultiesHandler := handlers.NewFacultiesHandler(facultiesService)
-    routes.FacultiesRoutes(app, facultiesHandler)
+	facultiesRepo := repository.NewFacultiesRepository(db)
+	facultiesService := services.NewFacultiesService(facultiesRepo)
+	facultiesHandler := handlers.NewFacultiesHandler(facultiesService)
+	routes.FacultiesRoutes(app, facultiesHandler)
 
 	// Departments
-	departmentsRepo := &repository.DepartmentRepository{DB: db}
-	departmentsService := &services.DepartmentService{Repo: departmentsRepo}
-	departmentsHandler := &handlers.DepartmentsHandler{Service: departmentsService}
+	departmentsRepo := repository.NewDepartmentRepository(db)
+	departmentsService := services.NewDepartmentService(departmentsRepo, facultiesRepo)
+	departmentsHandler := handlers.NewDepartmentHandler(departmentsService)
 	routes.DepartmentsRoutes(app, departmentsHandler)
 
 	// Stores
