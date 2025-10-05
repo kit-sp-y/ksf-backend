@@ -146,6 +146,7 @@ func (s *StoreService) CreateStore(store *requests.CreateStoreRequest) error {
 		Name:          store.Name,
 		StoreTypeId:   store.StoreTypeId,
 		ProductTypeId: store.ProductTypeId,
+		IsSuspended:   false,
 	}
 	return s.Repo.CreateStore(newStore)
 }
@@ -205,4 +206,38 @@ func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]respon
 
 func (s *StoreService) UpdateStoreSuspension(id string, isSuspended bool) error {
 	return s.Repo.UpdateStoreSuspension(id, isSuspended)
+}
+
+func (s *StoreService) UpdateStore(id string, req *requests.UpdateStoreRequest) error {
+	store, err := s.Repo.GetStoreById(id)
+	if err != nil {
+		return err
+	}
+
+	if req.Name != nil && *req.Name != store.Name {
+		existingStore, err := s.Repo.FindStoreByName(*req.Name)
+		if err != nil {
+			return err
+		}
+		if existingStore != nil {
+			return errors.New("ชื่อนี้ถูกใช้ไปแล้ว")
+		}
+		store.Name = *req.Name
+	}
+
+	if req.Description != nil {
+		store.Description = *req.Description
+	}
+
+	if req.ProductTypeId != nil {
+		store.ProductTypeId = req.ProductTypeId
+	}
+
+	if req.StoreTypeId != nil {
+		store.StoreTypeId = req.StoreTypeId
+	}
+
+	store.UpdatedAt = time.Now()
+
+	return s.Repo.UpdateStore(store)
 }

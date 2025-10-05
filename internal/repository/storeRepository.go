@@ -138,3 +138,7 @@ func (r *StoreRepository) UpdateStoreSuspension(id string, isSuspended bool) err
 
 	return nil
 }
+
+func (r *StoreRepository) UpdateStore(store *models.Store) error {
+    return r.DB.Save(store).Error
+}
