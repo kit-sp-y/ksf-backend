@@ -7,6 +7,7 @@ import (
 )
 
 func NotificationRoutes(app *fiber.App, notificationHandler *handlers.NotificationHandler) {
-	notification := app.Group("/api/notifications")
-	notification.Post("/create", middleware.AuthRequired, notificationHandler.CreateNotification)
+	notification := app.Group("/api/notification")
+	notification.Post("/create", middleware.AuthRequired,middleware.AdminOnly(), notificationHandler.CreateNotification)
+	notification.Get("/user/:userId", middleware.AuthRequired, middleware.AllRoles(), notificationHandler.GetNotificationsByUserId)
 }

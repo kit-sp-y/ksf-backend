@@ -20,9 +20,11 @@ func (s *NotificationService) CreateNotification(req requests.CreateNotification
 		Message: req.Message,
 		Title:   req.Title,
 		IsRead:  false,
+		UserId:  req.UserId,
+		Image:   req.Image,
 	}
-	if req.Image != nil {
-		notification.Image = *req.Image
+	if req.Image != "" {
+		notification.Image = req.Image
 	}
 	if req.UserId != nil {
 		notification.UserId = req.UserId
@@ -31,4 +33,23 @@ func (s *NotificationService) CreateNotification(req requests.CreateNotification
 		return &responses.NotificationCreateResponse{Message: err.Error()}, err
 	}
 	return &responses.NotificationCreateResponse{Message: "สร้างการแจ้งเตือนสำเร็จ"}, nil
+}
+
+func (s *NotificationService) GetNotificationsByUserId(userId string) ([]responses.NotificationResponse, error) {
+	notifications, err := s.Repo.GetNotificationsByUserId(userId)
+	if err != nil {
+		return nil, err
+	}
+	var resp []responses.NotificationResponse
+	for _, n := range notifications {
+		resp = append(resp, responses.NotificationResponse{
+			Id:      n.Id,
+			Message: n.Message,
+			Title:   n.Title,
+			Image:   n.Image,
+			UserId:  n.UserId,
+			IsRead:  n.IsRead,
+		})
+	}
+	return resp, nil
 }

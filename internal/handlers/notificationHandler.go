@@ -25,3 +25,13 @@ func (h *NotificationHandler) CreateNotification(c *fiber.Ctx) error {
 	}
 	return c.Status(fiber.StatusCreated).JSON(resp)
 }
+
+
+func (h *NotificationHandler) GetNotificationsByUserId(c *fiber.Ctx) error {
+	userId := c.Params("userId")
+	notifications, err := h.Service.GetNotificationsByUserId(userId)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "failed to get notifications"})
+	}
+	return c.Status(fiber.StatusOK).JSON(notifications)
+}
