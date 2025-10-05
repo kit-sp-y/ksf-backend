@@ -206,3 +206,19 @@ func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]respon
 func (s *StoreService) UpdateStoreSuspension(id string, isSuspended bool) error {
 	return s.Repo.UpdateStoreSuspension(id, isSuspended)
 }
+
+func (s *StoreService) ChangeStoreProfile(storeId string, imageURL string) error {
+	store, err := s.Repo.GetStoreById(storeId)
+	if err != nil {
+		return err
+	}
+	if store == nil {
+		return errors.New("store not found")
+	}
+	store.Image = imageURL
+	err = s.Repo.UpdateStore(store)
+	if err != nil {
+		return err
+	}
+	return nil
+}

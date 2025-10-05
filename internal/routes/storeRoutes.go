@@ -17,4 +17,6 @@ func StoreRoutes(app *fiber.App, storeHandler *handlers.StoreHandler) {
 	stores.Post("/stores", middleware.AuthRequired, middleware.AdminOnly(), storeHandler.GetAllStores)
 	stores.Patch("/stores/:id", middleware.AuthRequired, middleware.AdminOnly(), storeHandler.UpdateStoreSuspension)
 
+	stores.Patch("/stores/:id/change-profile", storeHandler.ChangeStoreProfile)
+
 }

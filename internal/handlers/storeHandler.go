@@ -172,3 +172,26 @@ func (h *StoreHandler) UpdateStoreSuspension(c *fiber.Ctx) error {
 		"message": "store suspension status updated successfully",
 	})
 }
+
+func (h *StoreHandler) ChangeStoreProfile(c *fiber.Ctx) error {
+	id := c.Params("id")
+	if id == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+	var req requests.ChangeStoreProfileRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
+	}
+	
+	err := h.Service.ChangeStoreProfile(id, req.ImageURL)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message":   "Upload successful",
+		"image_url": req.ImageURL,
+	})
+}
