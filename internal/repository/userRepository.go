@@ -126,3 +126,14 @@ func (r *UserRepository) GetUsersByStoreID(storeID string) ([]models.User, error
 
     return users, nil
 }
+
+func (r *UserRepository) GetUserByStudentID(studentID string) (*models.User, error) {
+	var user models.User
+	err := r.DB.
+		Where("student_id = ?", studentID).
+		First(&user).Error
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}

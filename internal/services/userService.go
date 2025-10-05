@@ -1,6 +1,8 @@
 package services
 
 import (
+	"errors"
+
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/responses"
 )
@@ -48,4 +50,36 @@ func (s *UserService) GetMemberFromStore(storeId string) (*responses.MemberRespo
 	}
 
 	return membersResponse, nil
+}
+
+func (s *UserService) AddUserToStore(storeID, email string) error {
+	user, err := s.Repo.GetUserByEmail(email)
+	if user.StoreId != nil {
+		return errors.New("user already in store")
+	}
+	if err != nil {
+		return err
+	}
+
+	user.StoreId = &storeID
+
+	err = s.Repo.UpdateUser(user)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *UserService) RemoveUserFromStore(id string) error {
+	user, err := s.Repo.GetUserByStudentID(id)
+	if err != nil {
+		return err
+	}
+
+	user.StoreId = nil
+	err = s.Repo.UpdateUser(user)
+	if err != nil {
+		return err
+	}
+	return nil
 }

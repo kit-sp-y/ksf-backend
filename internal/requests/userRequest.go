@@ -16,3 +16,9 @@ type RegisterRequest struct {
 type ChangeProfileRequest struct {
 	ImageURL    string `json:"image_url"`
 }
+type AddUserToStoreRequest struct {
+	Email string `json:"email"`
+}
+type RemoveUserFromStoreRequest struct {
+	Id 		string `json:"id"`
+}

@@ -10,4 +10,6 @@ func UserRoutes(app *fiber.App, userHandler *handlers.UserHandler) {
 	api := app.Group("/api/user")
 	api.Post("/change-profile", middleware.AuthRequired, middleware.AllRoles(), userHandler.ChangeProfile)
 	api.Get("/store/:id", middleware.AuthRequired, middleware.AllRoles(), userHandler.GetMemberFromStore)
+	api.Patch("/store/:id/add", middleware.AuthRequired, middleware.AdminAndManager(), userHandler.AddUserToStore)
+	api.Patch("/store/remove", middleware.AuthRequired, middleware.AdminAndManager(), userHandler.RemoveMemberfromStore)
 }
