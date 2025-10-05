@@ -11,6 +11,10 @@ type StoreHandler struct {
 	Service *services.StoreService
 }
 
+func NewStoreHandler(service *services.StoreService) *StoreHandler {
+	return &StoreHandler{Service: service}
+}
+
 func (h *StoreHandler) GetStoresHaveBooth(c *fiber.Ctx) error {
 	var req struct {
 		StoreTypes   []string `json:"store_types"`
@@ -156,7 +160,7 @@ func (h *StoreHandler) UpdateStoreSuspension(c *fiber.Ctx) error {
 		})
 	}
 
-	err := h.Service.UpdateStoreSuspension(storeId, req.IsSuspended)
+	err := h.Service.UpdateStoreSuspension(storeId, req.IsSuspended, req.Reason)
 	if err != nil {
 		if err.Error() == "record not found" {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{

@@ -12,6 +12,12 @@ type StoreRepository struct {
 	DB *gorm.DB
 }
 
+func NewStoreRepository(db *gorm.DB) *StoreRepository {
+	return &StoreRepository{
+		DB: db,
+	}
+}
+
 func (r *StoreRepository) GetStoresHaveBooth(storeTypes []string, productTypes []string) ([]models.Store, error) {
 	var stores []models.Store
 	db := r.DB.Preload("Booth").Preload("ProductType").Preload("StoreType")
