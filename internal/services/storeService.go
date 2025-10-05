@@ -13,7 +13,17 @@ import (
 )
 
 type StoreService struct {
-	Repo *repository.StoreRepository
+	Repo                *repository.StoreRepository
+	NotificationService *NotificationService
+	UserService         *UserService
+}
+
+func NewStoreService(repo *repository.StoreRepository, notificationService *NotificationService, userService *UserService) *StoreService {
+	return &StoreService{
+		Repo:                repo,
+		NotificationService: notificationService,
+		UserService:         userService,
+	}
 }
 
 func (s *StoreService) GetStoresHaveBooth(storeTypes []string, productTypes []string) ([]responses.StoreHaveBoothResponse, error) {
@@ -204,8 +214,38 @@ func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]respon
 	return stores, nil
 }
 
-func (s *StoreService) UpdateStoreSuspension(id string, isSuspended bool) error {
-	return s.Repo.UpdateStoreSuspension(id, isSuspended)
+func (s *StoreService) UpdateStoreSuspension(id string, isSuspended bool, reason string) error {
+
+	err := s.Repo.UpdateStoreSuspension(id, isSuspended)
+	if err != nil {
+		return err
+	}
+	membersResp, err := s.UserService.GetMemberFromStore(id)
+	if err != nil || membersResp == nil {
+		return nil
+	}
+	var msg, title string
+	if isSuspended {
+		title = "ร้านค้าถูกระงับการใช้งาน"
+		msg = "ร้านค้าของคุณถูกระงับ: " + reason
+	} else {
+		title = "ร้านค้ากลับมาเปิดใช้งาน"
+		msg = "ร้านค้าของคุณกลับมาเปิดใช้งานแล้ว : " + reason
+	}
+
+	for _, user := range membersResp.Users {
+		if user.Id != "" {
+			notiReq := requests.CreateNotificationRequest{
+				Message: msg,
+				Title:   title,
+				UserId:  &user.Id,
+			}
+			if s.NotificationService != nil {
+				_, _ = s.NotificationService.CreateNotification(notiReq)
+			}
+		}
+	}
+	return nil
 }
 
 func (s *StoreService) UpdateStore(id string, req *requests.UpdateStoreRequest) error {
