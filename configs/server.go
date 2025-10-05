@@ -33,7 +33,13 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	// Auth (User Authentication)
 	authRepo := repository.NewUserRepository(db)
 	tokenBlacklistRepo := repository.NewTokenBlacklistRepository(db)
-	authService := services.NewAuthService(authRepo, tokenBlacklistRepo)
+
+	notiRepo := repository.NewNotiRepository(db)
+	notificationService := services.NewNotificationService(notiRepo)
+	notificationHandler := handlers.NewNotificationHandler(notificationService)
+	routes.NotificationRoutes(app, notificationHandler)
+
+	authService := services.NewAuthService(authRepo, tokenBlacklistRepo, notificationService)
 	authHandler := handlers.NewAuthHandler(authService)
 
 	// Initialize auth middleware with blacklist repository
