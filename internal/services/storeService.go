@@ -284,6 +284,9 @@ func (s *StoreService) UpdateStore(id string, req *requests.UpdateStoreRequest) 
 	if req.Description != nil {
 		store.Description = *req.Description
 	}
+	if req.ImageURL != nil {
+		store.Image = *req.ImageURL
+	}
 
 	if req.ProductTypeId != nil {
 		store.ProductTypeId = req.ProductTypeId
