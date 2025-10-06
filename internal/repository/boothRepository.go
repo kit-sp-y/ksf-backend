@@ -1,10 +1,12 @@
 package repository
 
 import (
-	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
-	"gorm.io/gorm"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
+	"gorm.io/gorm"
 )
 
 type BoothRepository struct {
@@ -49,4 +51,26 @@ func (r *BoothRepository) GetMaxBoothNumber() (int, error) {
 		}
 	}
 	return maxNum, nil
+}
+
+func (r *BoothRepository) GetBoothById(id string) (*models.Booth, error) {
+	var booth models.Booth
+	err := r.DB.Preload("Store").Where("id = ?", id).First(&booth).Error
+	if err != nil {
+		return nil, err
+	}
+	return &booth, nil
+}
+
+func (r *BoothRepository) UpdateBooth(booth *models.Booth) error {
+	return r.DB.Save(booth).Error
+}
+
+func (r *BoothRepository) GetPendingBoothsOlderThan(days int) ([]models.Booth, error) {
+	var booths []models.Booth
+	threshold := time.Now().AddDate(0, 0, -days)
+	err := r.DB.Preload("Store").
+		Where("status = ? AND updated_at < ?", models.Pending, threshold).
+		Find(&booths).Error
+	return booths, err
 }

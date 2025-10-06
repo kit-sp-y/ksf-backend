@@ -19,13 +19,11 @@ func NewNotificationService(repo *repository.NotiRepository) *NotificationServic
 
 func (s *NotificationService) CreateNotification(req requests.CreateNotificationRequest) (*responses.NotificationCreateResponse, error) {
 	notification := &models.Notification{
-		Message:   req.Message,
-		Title:     req.Title,
-		IsRead:    false,
-		UserId:    req.UserId,
-		Image:     req.Image,
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
+		Message: req.Message,
+		Title:   req.Title,
+		IsRead:  false,
+		UserId:  req.UserId,
+		Image:   req.Image,
 	}
 	if req.Image != "" {
 		notification.Image = req.Image
@@ -47,13 +45,18 @@ func (s *NotificationService) GetNotificationsByUserId(userId string) ([]respons
 	var resp []responses.NotificationResponse
 	for _, n := range notifications {
 		resp = append(resp, responses.NotificationResponse{
-			Id:      n.Id,
-			Message: n.Message,
-			Title:   n.Title,
-			Image:   n.Image,
-			UserId:  n.UserId,
-			IsRead:  n.IsRead,
+			Id:        n.Id,
+			CreatedAt: n.CreatedAt.Format(time.RFC3339), // แปลงเป็น string
+			Message:   n.Message,
+			Title:     n.Title,
+			Image:     n.Image,
+			UserId:    n.UserId,
+			IsRead:    n.IsRead,
 		})
 	}
 	return resp, nil
+}
+
+func (s *NotificationService) MarkAsRead(notificationId string) error {
+	return s.Repo.UpdateIsRead(notificationId, true)
 }

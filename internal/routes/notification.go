@@ -10,4 +10,6 @@ func NotificationRoutes(app *fiber.App, notificationHandler *handlers.Notificati
 	notification := app.Group("/api/notification")
 	notification.Post("/create", middleware.AuthRequired,middleware.AdminOnly(), notificationHandler.CreateNotification)
 	notification.Get("/user/:userId", middleware.AuthRequired, middleware.AllRoles(), notificationHandler.GetNotificationsByUserId)
+
+	notification.Patch("/:id/read", middleware.AuthRequired, notificationHandler.MarkAsRead)
 }

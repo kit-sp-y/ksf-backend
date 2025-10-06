@@ -2,9 +2,11 @@
 package services
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
@@ -12,13 +14,20 @@ import (
 )
 
 type BoothService struct {
-	Repo *repository.BoothRepository
+	Repo                *repository.BoothRepository
+	StoreRepo           *repository.StoreRepository
+	NotificationService *NotificationService
+	UserService         *UserService
 }
 
-func NewBoothService(repo *repository.BoothRepository) *BoothService {
-	return &BoothService{Repo: repo}
+func NewBoothService(repo *repository.BoothRepository, storeRepo *repository.StoreRepository, notificationService *NotificationService, userService *UserService) *BoothService {
+	return &BoothService{
+		Repo:                repo,
+		StoreRepo:           storeRepo,
+		NotificationService: notificationService,
+		UserService:         userService,
+	}
 }
-
 
 func normalizeBoothName(in string) string {
 	s := strings.TrimSpace(in)
@@ -32,7 +41,6 @@ func normalizeBoothName(in string) string {
 	return "M" + s
 }
 
-
 func (s *BoothService) CreateBooth(req requests.CreateBoothRequest) (*models.Booth, error) {
 	name := normalizeBoothName(req.Name)
 
@@ -45,7 +53,6 @@ func (s *BoothService) CreateBooth(req requests.CreateBoothRequest) (*models.Boo
 	}
 	return newBooth, nil
 }
-
 
 func (s *BoothService) CreateBooths(req requests.CreateBoothsRequest) ([]*models.Booth, error) {
 	maxNum, err := s.Repo.GetMaxBoothNumber()
@@ -79,3 +86,155 @@ func (s *BoothService) DeleteAllBooths() error {
 	return s.Repo.DeleteAllBooths()
 }
 
+// 8. กดยืนยัน - Assign booth to store (pending status)
+func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
+	booth, err := s.Repo.GetBoothById(boothId)
+	if err != nil {
+		return err
+	}
+	if booth.Status != models.Free {
+		return errors.New("booth is not available")
+	}
+
+	store, err := s.StoreRepo.GetStoreById(storeId)
+	if err != nil {
+		return err
+	}
+	if store == nil {
+		return errors.New("store not found")
+	}
+
+	// 8.1 Update booth to pending
+	booth.Status = models.Pending
+	booth.StoreId = &storeId
+	booth.UpdatedAt = time.Now()
+
+	if err := s.Repo.UpdateBooth(booth); err != nil {
+		return err
+	}
+
+	// 8.2 Create notification for all members
+	membersResp, err := s.UserService.GetMemberFromStore(storeId)
+	if err != nil || membersResp == nil {
+		return err
+	}
+
+	title := "ยืนยันสิทธิ์ในการรับบูธ"
+	message := fmt.Sprintf("ร้านของคุณได้รับบูธ %s กรุณายืนยันภายในระยะเวลา 3 วัน หากไม่ยืนยันจะถูกตัดสิทธิ์ในการรับบูธ", booth.Name)
+
+	for _, user := range membersResp.Users {
+		_, err := s.NotificationService.CreateNotification(requests.CreateNotificationRequest{
+			Title:   title,
+			Message: message,
+			UserId:  &user.Id,
+		})
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// 9.1 Auto-cancel expired pending booths (cron job)
+func (s *BoothService) CancelExpiredPendingBooths() error {
+	booths, err := s.Repo.GetPendingBoothsOlderThan(3)
+	if err != nil {
+		return err
+	}
+
+	for _, booth := range booths {
+		if booth.StoreId == nil {
+			continue
+		}
+
+		// 9.1.1 Update booth to free
+		booth.Status = models.Free
+		originalStoreId := *booth.StoreId
+		booth.StoreId = nil
+		booth.UpdatedAt = time.Now()
+
+		if err := s.Repo.UpdateBooth(&booth); err != nil {
+			return err
+		}
+
+		// 9.1.2 Create notification
+		membersResp, err := s.UserService.GetMemberFromStore(originalStoreId)
+		if err != nil || membersResp == nil {
+			continue
+		}
+
+		title := "หมดเวลายืนยันรับบูธ"
+		message := "ท่านไม่ได้รับบูธภายในระยะเวลาที่กำหนด"
+
+		for _, user := range membersResp.Users {
+			_, err := s.NotificationService.CreateNotification(requests.CreateNotificationRequest{
+				Title:   title,
+				Message: message,
+				UserId:  &user.Id,
+			})
+			if err != nil {
+				continue
+			}
+		}
+	}
+
+	return nil
+}
+
+// 9.2 Accept booth before deadline
+func (s *BoothService) AcceptBooth(boothId, storeId string) error {
+	booth, err := s.Repo.GetBoothById(boothId)
+	if err != nil {
+		return err
+	}
+
+	if booth.Status != models.Pending {
+		return errors.New("booth is not in pending status")
+	}
+
+	if booth.StoreId == nil || *booth.StoreId != storeId {
+		return errors.New("booth is not assigned to this store")
+	}
+
+	store, err := s.StoreRepo.GetStoreById(storeId)
+	if err != nil {
+		return err
+	}
+	if store == nil {
+		return errors.New("store not found")
+	}
+
+	// 9.2.1 Update booth to approved
+	booth.Status = models.Approved
+	booth.UpdatedAt = time.Now()
+
+	if err := s.Repo.UpdateBooth(booth); err != nil {
+		return err
+	}
+
+	// 9.2.2 Update store booth relation (already linked via StoreId)
+	// No additional action needed since Store.Booth is accessed via foreign key
+
+	// 9.2.3 Create notification
+	membersResp, err := s.UserService.GetMemberFromStore(storeId)
+	if err != nil || membersResp == nil {
+		return err
+	}
+
+	title := "ยืนยันสิทธิ์รับบูธสำเร็จ"
+	message := fmt.Sprintf("บูธ %s ถูกรับโดยร้าน %s เรียบร้อย", booth.Name, store.Name)
+
+	for _, user := range membersResp.Users {
+		_, err := s.NotificationService.CreateNotification(requests.CreateNotificationRequest{
+			Title:   title,
+			Message: message,
+			UserId:  &user.Id,
+		})
+		if err != nil {
+			continue
+		}
+	}
+
+	return nil
+}

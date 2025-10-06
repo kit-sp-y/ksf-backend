@@ -103,7 +103,8 @@ func SetupServer(db *gorm.DB) *fiber.App {
 
 	// Booths
 	boothRepo := repository.NewBoothRepository(db)
-	boothService := services.NewBoothService(boothRepo)
+	storeRepo = repository.NewStoreRepository(db)
+	boothService := services.NewBoothService(boothRepo, storeRepo, notificationService, userService)
 	boothHandler := handlers.NewBoothHandler(boothService)
 	routes.BoothRoutes(app, boothHandler)
 

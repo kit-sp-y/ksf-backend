@@ -68,3 +68,56 @@ func (h *BoothHandler) CreateBooths(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusCreated).JSON(createdBooths)
 }
+
+// POST /api/booths/assign - Assign booth to store (pending)
+func (h *BoothHandler) AssignBoothToStore(c *fiber.Ctx) error {
+	var req requests.AssignBoothToStoreRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "cannot parse JSON",
+		})
+	}
+
+	if err := h.Service.AssignBoothToStore(req.BoothId, req.StoreId); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Booth assigned successfully",
+	})
+}
+
+// POST /api/booths/accept - Accept booth (approve)
+func (h *BoothHandler) AcceptBooth(c *fiber.Ctx) error {
+	var req requests.AcceptBoothRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "cannot parse JSON",
+		})
+	}
+
+	if err := h.Service.AcceptBooth(req.BoothId, req.StoreId); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Booth accepted successfully",
+	})
+}
+
+// GET /api/booths/cancel-expired - Cancel expired pending booths (cron job endpoint)
+func (h *BoothHandler) CancelExpiredPendingBooths(c *fiber.Ctx) error {
+	if err := h.Service.CancelExpiredPendingBooths(); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Expired booths cancelled successfully",
+	})
+}
