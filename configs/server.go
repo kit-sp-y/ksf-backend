@@ -100,6 +100,13 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	routes.MapRoutes(app, mapHandler)
 	routes.DashboardRoutes(app, dashboardHandler)
 	routes.KeyRoutes(app, keyHandler)
+
+	// Booths
+	boothRepo := repository.NewBoothRepository(db)
+	boothService := services.NewBoothService(boothRepo)
+	boothHandler := handlers.NewBoothHandler(boothService)
+	routes.BoothRoutes(app, boothHandler)
+
 	return app
 }
 
