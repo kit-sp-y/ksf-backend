@@ -84,7 +84,7 @@ func (h *ProductHandler) UpdateProduct(c *fiber.Ctx) error {
 			"error": "invalid request body",
 		})
 	}
-
+	
 	product, err := h.Service.UpdateProduct(productId, &req)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{

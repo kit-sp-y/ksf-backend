@@ -12,6 +12,12 @@ type StoreRepository struct {
 	DB *gorm.DB
 }
 
+func NewStoreRepository(db *gorm.DB) *StoreRepository {
+	return &StoreRepository{
+		DB: db,
+	}
+}
+
 func (r *StoreRepository) GetStoresHaveBooth(storeTypes []string, productTypes []string) ([]models.Store, error) {
 	var stores []models.Store
 	db := r.DB.Preload("Booth").Preload("ProductType").Preload("StoreType")
@@ -139,8 +145,6 @@ func (r *StoreRepository) UpdateStoreSuspension(id string, isSuspended bool) err
 	return nil
 }
 
-
-func (r *StoreRepository) UpdateStore(Store *models.Store) error {
-    result := r.DB.Save(Store)
-    return result.Error
+func (r *StoreRepository) UpdateStore(store *models.Store) error {
+    return r.DB.Save(store).Error
 }

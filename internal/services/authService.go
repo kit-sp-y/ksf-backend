@@ -3,8 +3,6 @@ package services
 import (
 	"context"
 	"errors"
-	"time"
-	"fmt"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
@@ -12,17 +10,20 @@ import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services/mappers"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
 	"golang.org/x/crypto/bcrypt"
+	"time"
 )
 
 type AuthService struct {
-	Repo               *repository.UserRepository
-	TokenBlacklistRepo *repository.TokenBlacklistRepository
+	Repo                *repository.UserRepository
+	TokenBlacklistRepo  *repository.TokenBlacklistRepository
+	NotificationService *NotificationService
 }
 
-func NewAuthService(repo *repository.UserRepository, tokenBlacklistRepo *repository.TokenBlacklistRepository) *AuthService {
+func NewAuthService(repo *repository.UserRepository, tokenBlacklistRepo *repository.TokenBlacklistRepository, notificationService *NotificationService) *AuthService {
 	return &AuthService{
-		Repo:               repo,
-		TokenBlacklistRepo: tokenBlacklistRepo,
+		Repo:                repo,
+		TokenBlacklistRepo:  tokenBlacklistRepo,
+		NotificationService: notificationService,
 	}
 }
 
@@ -79,6 +80,14 @@ func (s *AuthService) Register(ctx context.Context, in *requests.RegisterRequest
 	if err != nil {
 		return errors.New("failed to create user: " + err.Error())
 	}
+
+	notiReq := requests.CreateNotificationRequest{
+		Message: "ท่านได้สมัครสมาชิกได้สำเร็จ ขั้นตอนต่อไปท่านสามารถสมัครร้านค้าได้เลยโดยที่ต้องใช้คีย์ที่ทางเรามอบให้หรือหากต้องการเข้าร่วมร้านค้า ท่านสามารถให้เพื่อนที่เป็นผู้จัดการร้านเชิญท่านได้เลย",
+		Title:   "ยินดีต้อนรับสู่ระบบเกษตรแฟร์",
+		UserId:  &user.Id,
+	}
+	_, _ = s.NotificationService.CreateNotification(notiReq)
+
 	return nil
 }
 func (s *AuthService) Login(email, password string) (*responses.LoginResponse, string, error) {
@@ -100,8 +109,7 @@ func (s *AuthService) Login(email, password string) (*responses.LoginResponse, s
 	if err != nil {
 		return nil, "", errors.New("failed to generate refresh token")
 	}
-	fmt.Print("user = ", user)
-	// ใช้ mappers เพื่อคืนข้อมูล user
+
 	userResp := mappers.ToUserResponse(user)
 
 	loginResponse := &responses.LoginResponse{
@@ -150,7 +158,6 @@ func (s *AuthService) RefreshTokenWithRotation(ctx context.Context, oldRefreshTo
 	if err != nil {
 		return nil, "", errors.New("user not found")
 	}
-	
 
 	// Blacklist the old refresh token
 	if s.TokenBlacklistRepo != nil {

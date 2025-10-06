@@ -137,3 +137,12 @@ func (r *UserRepository) GetUserByStudentID(studentID string) (*models.User, err
 	}
 	return &user, nil
 }
+func (r *UserRepository) AddStoreIDToUser(userID string, storeID string) error {
+    result := r.DB.Model(&models.User{}).Where("id = ?", userID).Update("store_id", storeID)
+    return result.Error
+}
+
+func (r *UserRepository) ChangeUserRole(userID string, newRole string) error {
+	result := r.DB.Model(&models.User{}).Where("id = ?", userID).Update("role", newRole)
+	return result.Error
+}

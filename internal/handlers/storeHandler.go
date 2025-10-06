@@ -11,6 +11,10 @@ type StoreHandler struct {
 	Service *services.StoreService
 }
 
+func NewStoreHandler(service *services.StoreService) *StoreHandler {
+	return &StoreHandler{Service: service}
+}
+
 func (h *StoreHandler) GetStoresHaveBooth(c *fiber.Ctx) error {
 	var req struct {
 		StoreTypes   []string `json:"store_types"`
@@ -108,15 +112,14 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 		})
 	}
 
-	user, err := userRepo.GetUserByID(storeRequest.UserId)
+	err = userRepo.AddStoreIDToUser(storeRequest.UserId, store.Id)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "internal server error",
 		})
 	}
 
-	user.StoreId = &store.Id
-	err = userRepo.UpdateUser(user)
+	err = userRepo.ChangeUserRole(storeRequest.UserId, "manager")
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "internal server error",
@@ -156,7 +159,7 @@ func (h *StoreHandler) UpdateStoreSuspension(c *fiber.Ctx) error {
 		})
 	}
 
-	err := h.Service.UpdateStoreSuspension(storeId, req.IsSuspended)
+	err := h.Service.UpdateStoreSuspension(storeId, req.IsSuspended, req.Reason)
 	if err != nil {
 		if err.Error() == "record not found" {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
@@ -193,5 +196,46 @@ func (h *StoreHandler) ChangeStoreProfile(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"message":   "Upload successful",
 		"image_url": req.ImageURL,
+	})
+}
+
+func (h *StoreHandler) UpdateStore(c *fiber.Ctx) error {
+	storeId := c.Params("id")
+	if storeId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+
+	var req requests.UpdateStoreRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "cannot parse JSON",
+		})
+	}
+
+	store, err := h.Service.GetStoreById(storeId)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+
+	if store == nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"error": "store not found",
+		})
+	}
+
+	err = h.Service.UpdateStore(storeId, &req)
+
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "store updated successfully",
 	})
 }

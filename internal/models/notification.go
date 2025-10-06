@@ -13,7 +13,8 @@ type Notification struct {
 	DeletedAt gorm.DeletedAt `gorm:"index"`
 	Message   string         `gorm:"not null"`
 	Title     string         `gorm:"not null"`
-	IsRead    bool           `gorm:"not null;default:false"`
-	UserId    *string        
-	User      *User          `gorm:"foreignKey:UserId"`
+	Image     string
+	IsRead    bool `gorm:"not null;default:false"`
+	UserId    *string
+	User      *User `gorm:"foreignKey:UserId"`
 }

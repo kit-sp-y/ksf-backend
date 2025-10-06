@@ -33,7 +33,13 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	// Auth (User Authentication)
 	authRepo := repository.NewUserRepository(db)
 	tokenBlacklistRepo := repository.NewTokenBlacklistRepository(db)
-	authService := services.NewAuthService(authRepo, tokenBlacklistRepo)
+
+	notiRepo := repository.NewNotiRepository(db)
+	notificationService := services.NewNotificationService(notiRepo)
+	notificationHandler := handlers.NewNotificationHandler(notificationService)
+	routes.NotificationRoutes(app, notificationHandler)
+
+	authService := services.NewAuthService(authRepo, tokenBlacklistRepo, notificationService)
 	authHandler := handlers.NewAuthHandler(authService)
 
 	// Initialize auth middleware with blacklist repository
@@ -42,8 +48,8 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	routes.AuthRoutes(app, authHandler)
 
 	// User
-	userRepo := &repository.UserRepository{DB: db}
-	userService := &services.UserService{Repo: userRepo}
+	userRepo := repository.NewUserRepository(db)
+	userService := services.NewUserService(userRepo)
 	userHandler := &handlers.UserHandler{Service: userService}
 	routes.UserRoutes(app, userHandler)
 
@@ -60,9 +66,10 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	routes.DepartmentsRoutes(app, departmentsHandler)
 
 	// Stores
-	storeRepo := &repository.StoreRepository{DB: db}
-	storeService := &services.StoreService{Repo: storeRepo}
-	storeHandler := &handlers.StoreHandler{Service: storeService}
+
+	storeRepo := repository.NewStoreRepository(db)
+	storeService := services.NewStoreService(storeRepo, notificationService, userService)
+	storeHandler := handlers.NewStoreHandler(storeService)
 	routes.StoreRoutes(app, storeHandler)
 
 	// Products

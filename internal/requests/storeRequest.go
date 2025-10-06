@@ -9,7 +9,8 @@ type CreateStoreRequest struct {
 }
 
 type UpdateStoreSuspensionRequest struct {
-	IsSuspended bool `json:"is_suspended"`
+	IsSuspended bool   `json:"is_suspended"`
+	Reason      string `json:"reason"`
 }
 
 type GetAllStoresRequest struct {
@@ -20,4 +21,10 @@ type GetAllStoresRequest struct {
 
 type ChangeStoreProfileRequest struct {
 	ImageURL    string `json:"image_url"`
+}
+type UpdateStoreRequest struct {
+	Name          *string `json:"name"`
+	Description   *string `json:"description"`
+	ProductTypeId *string `json:"product_type_id"`
+	StoreTypeId   *string `json:"store_type_id"`
 }
