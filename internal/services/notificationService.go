@@ -1,6 +1,8 @@
 package services
 
 import (
+	"time"
+
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
@@ -17,11 +19,13 @@ func NewNotificationService(repo *repository.NotiRepository) *NotificationServic
 
 func (s *NotificationService) CreateNotification(req requests.CreateNotificationRequest) (*responses.NotificationCreateResponse, error) {
 	notification := &models.Notification{
-		Message: req.Message,
-		Title:   req.Title,
-		IsRead:  false,
-		UserId:  req.UserId,
-		Image:   req.Image,
+		Message:   req.Message,
+		Title:     req.Title,
+		IsRead:    false,
+		UserId:    req.UserId,
+		Image:     req.Image,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
 	}
 	if req.Image != "" {
 		notification.Image = req.Image
