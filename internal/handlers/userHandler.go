@@ -48,3 +48,40 @@ func (h *UserHandler) GetMemberFromStore(c *fiber.Ctx) error {
 		"users":         res.Users,
 	})
 }
+
+func (h *UserHandler) AddUserToStore(c *fiber.Ctx) error {
+	storeID := c.Params("id")
+	if storeID == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+
+	var req requests.AddUserToStoreRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
+	}
+	err := h.Service.AddUserToStore(storeID, req.Email)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(fiber.Map{
+		"message": "Add user to store successful",
+	})
+}
+
+func (h *UserHandler) RemoveMemberfromStore(c *fiber.Ctx) error {
+	var req requests.RemoveUserFromStoreRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
+	}
+	err := h.Service.RemoveUserFromStore(req.Id)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(fiber.Map{
+		"message": "Remove user from store successful",
+	})
+}
+
+	

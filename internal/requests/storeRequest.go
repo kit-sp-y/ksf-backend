@@ -19,6 +19,9 @@ type GetAllStoresRequest struct {
     ProductTypes []string `json:"product_types"`
 }
 
+type ChangeStoreProfileRequest struct {
+	ImageURL    string `json:"image_url"`
+}
 type UpdateStoreRequest struct {
 	Name          *string `json:"name"`
 	Description   *string `json:"description"`
