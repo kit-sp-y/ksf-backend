@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+
 	"time"
 
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
@@ -287,7 +288,6 @@ func (s *StoreService) UpdateStore(id string, req *requests.UpdateStoreRequest) 
 	if req.ProductTypeId != nil {
 		store.ProductTypeId = req.ProductTypeId
 	}
-
 	if req.StoreTypeId != nil {
 		store.StoreTypeId = req.StoreTypeId
 	}
