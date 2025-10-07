@@ -197,6 +197,11 @@ func (s *BoothService) AcceptBooth(boothId, storeId string) error {
 		return errors.New("booth is not assigned to this store")
 	}
 
+	// --- เพิ่ม timestamp-based check ป้องกัน race condition ---
+	if time.Since(booth.UpdatedAt).Hours() > 72 {
+		return errors.New("booth pending expired")
+	}
+
 	store, err := s.StoreRepo.GetStoreById(storeId)
 	if err != nil {
 		return err
