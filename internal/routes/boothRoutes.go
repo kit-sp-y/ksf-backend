@@ -16,5 +16,4 @@ func BoothRoutes(app *fiber.App, boothHandler *handlers.BoothHandler) {
 
 	api.Post("/assign", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.AssignBoothToStore)
 	api.Post("/accept", middleware.AuthRequired, boothHandler.AcceptBooth)
-	api.Get("/cancel-expired", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.CancelExpiredPendingBooths)
 }
