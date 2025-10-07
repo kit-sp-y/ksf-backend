@@ -159,7 +159,23 @@ func (s *StoreService) CreateStore(store *requests.CreateStoreRequest) error {
 		ProductTypeId: store.ProductTypeId,
 		IsSuspended:   false,
 	}
-	return s.Repo.CreateStore(newStore)
+	err = s.Repo.CreateStore(newStore)
+	if err != nil {
+		return err
+	}
+
+	if s.NotificationService != nil && store.UserId != "" {
+		userId := store.UserId
+		notiReq := requests.CreateNotificationRequest{
+			Message: "ร้านค้าของคุณลงทะเบียนเรียบร้อยแล้ว ท่านสามารถเพิ่มข้อมูลร้านค้า เพิ่มสมาชิกและรอสิทธิ์ในการสุ่มบูธได้เลย",
+			Title:   "ลงทะเบียนร้านค้าสำเร็จ",
+			UserId:  &userId,
+			Type:    "Info",
+		}
+		_, _ = s.NotificationService.CreateNotification(notiReq)
+	}
+
+	return nil
 }
 
 func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]responses.StoreResponse, error) {
@@ -240,6 +256,7 @@ func (s *StoreService) UpdateStoreSuspension(id string, isSuspended bool, reason
 				Message: msg,
 				Title:   title,
 				UserId:  &user.Id,
+				Type:    "ReadOnly",
 			}
 			if s.NotificationService != nil {
 				_, _ = s.NotificationService.CreateNotification(notiReq)

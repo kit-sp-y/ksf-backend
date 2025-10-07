@@ -128,6 +128,7 @@ func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
 			Title:   title,
 			Message: message,
 			UserId:  &user.Id,
+			Type:    "Action",
 		})
 		if err != nil {
 			return err
@@ -173,6 +174,7 @@ func (s *BoothService) CancelExpiredPendingBooths() error {
 				Title:   title,
 				Message: message,
 				UserId:  &user.Id,
+				Type:    "ReadOnly",
 			})
 			if err != nil {
 				continue

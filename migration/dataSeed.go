@@ -122,7 +122,7 @@ func DataSeed(db *gorm.DB) {
 	db.Create(&keys)
 
 	notifications := []models.Notification{
-		{Title: "ยินดีต้อนรับสู่ระบบเกษตรแฟร์", Message: "ระบบจัดการร้านค้า KSF", IsRead: false, UserId: &users[1].Id},
+		{Title: "ยินดีต้อนรับสู่ระบบเกษตรแฟร์", Message: "ระบบจัดการร้านค้า KSF", IsRead: false, UserId: &users[1].Id, Type: models.ReadOnly},
 	}
 	db.Create(&notifications)
 }

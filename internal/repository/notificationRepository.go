@@ -23,6 +23,7 @@ func (r *NotiRepository) GetNotificationsByUserId(userId string) ([]models.Notif
 	var notifications []models.Notification
 	if err := r.db.
 		Where("user_id = ?", userId).
+		Order("created_at DESC").
 		Find(&notifications).Error; err != nil {
 		return nil, err
 	}
