@@ -138,7 +138,7 @@ func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
 
 // 9.1 Auto-cancel expired pending booths (cron job)
 func (s *BoothService) CancelExpiredPendingBooths() error {
-	booths, err := s.Repo.GetPendingBoothsOlderThanMinutes(10) // 10 minutes for testing
+	booths, err := s.Repo.GetPendingBoothsOlderThanMinutes(3) // 10 minutes for testing
 	if err != nil {
 		return err
 	}
