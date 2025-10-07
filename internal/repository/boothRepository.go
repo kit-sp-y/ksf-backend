@@ -63,7 +63,12 @@ func (r *BoothRepository) GetBoothById(id string) (*models.Booth, error) {
 }
 
 func (r *BoothRepository) UpdateBooth(booth *models.Booth) error {
-	return r.DB.Save(booth).Error
+	return r.DB.Model(&models.Booth{}).Where("id = ?", booth.Id).Updates(map[string]interface{}{
+		"name":       booth.Name,
+		"status":     booth.Status,
+		"store_id":   booth.StoreId,
+		"updated_at": booth.UpdatedAt,
+	}).Error
 }
 
 func (r *BoothRepository) GetPendingBoothsOlderThan(days int) ([]models.Booth, error) {
@@ -76,10 +81,16 @@ func (r *BoothRepository) GetPendingBoothsOlderThan(days int) ([]models.Booth, e
 }
 
 func (r *BoothRepository) GetPendingBoothsOlderThanMinutes(minutes int) ([]models.Booth, error) {
-    var booths []models.Booth
-    threshold := time.Now().Add(-time.Duration(minutes) * time.Minute)
-    err := r.DB.Preload("Store").
-        Where("status = ? AND updated_at < ?", models.Pending, threshold).
-        Find(&booths).Error
-    return booths, err
+	var booths []models.Booth
+	threshold := time.Now().Add(-time.Duration(minutes) * time.Minute)
+	err := r.DB.Preload("Store").
+		Where("status = ? AND updated_at < ?", models.Pending, threshold).
+		Find(&booths).Error
+	return booths, err
+}
+
+func (r *BoothRepository) GetBoothsByStoreId(storeId string) ([]models.Booth, error) {
+	var booths []models.Booth
+	err := r.DB.Preload("Store").Where("store_id = ?", storeId).Find(&booths).Error
+	return booths, err
 }

@@ -1,8 +1,9 @@
 package models
 
 import (
-	"gorm.io/gorm"
 	"time"
+
+	"gorm.io/gorm"
 )
 
 type Status string
@@ -20,6 +21,6 @@ type Booth struct {
 	DeletedAt gorm.DeletedAt `gorm:"index"`
 	Name      string         `json:"name"`
 	Status    Status         `json:"status" gorm:"default:'free'"`
-	StoreId   *string
-	Store     *Store `gorm:"foreignKey:StoreId;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	StoreId   *string        `gorm:"column:store_id"`
+	Store     *Store         `gorm:"foreignKey:StoreId;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
 }

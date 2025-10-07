@@ -18,3 +18,7 @@ type AcceptBoothRequest struct {
 	BoothId string `json:"boothId" binding:"required"`
 	StoreId string `json:"storeId" binding:"required"`
 }
+
+type RejectBoothRequest struct {
+	BoothId string `json:"boothId" binding:"required"`
+}

@@ -118,10 +118,9 @@ func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
 	if err != nil || membersResp == nil {
 		return err
 	}
-	
 
 	title := "ยืนยันสิทธิ์ในการรับบูธ"
-	message := fmt.Sprintf("ร้านของคุณได้รับบูธ %s กรุณายืนยันภายในระยะเวลา 3 นาที(dev) หากไม่ยืนยันจะถูกตัดสิทธิ์ในการรับบูธ", booth.Name)
+	message := fmt.Sprintf("ร้านของคุณได้รับบูธ %s กรุณายืนยันภายในระยะเวลา 10 นาที(dev) หากไม่ยืนยันจะถูกตัดสิทธิ์ในการรับบูธ", booth.Name)
 
 	for _, user := range membersResp.Users {
 		_, err := s.NotificationService.CreateNotification(requests.CreateNotificationRequest{
@@ -140,7 +139,7 @@ func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
 
 // 9.1 Auto-cancel expired pending booths (cron job)
 func (s *BoothService) CancelExpiredPendingBooths() error {
-	booths, err := s.Repo.GetPendingBoothsOlderThanMinutes(3) // 10 minutes for testing
+	booths, err := s.Repo.GetPendingBoothsOlderThanMinutes(10) // 10 minutes for testing
 	if err != nil {
 		return err
 	}
@@ -242,6 +241,51 @@ func (s *BoothService) AcceptBooth(boothId, storeId string) error {
 		if err != nil {
 			continue
 		}
+	}
+
+	return nil
+}
+
+func (s *BoothService) GetBoothsByStoreId(storeId string) ([]models.Booth, error) {
+	return s.Repo.GetBoothsByStoreId(storeId)
+}
+
+// Reject booth by boothId (manual reject)
+func (s *BoothService) RejectBooth(boothId string) error {
+	booth, err := s.Repo.GetBoothById(boothId)
+	if err != nil {
+		return err
+	}
+	if booth.StoreId == nil {
+		return errors.New("booth is not assigned to any store")
+	}
+
+	// Update booth to free
+	booth.Status = models.Free
+	originalStoreId := *booth.StoreId
+	booth.StoreId = nil
+	booth.UpdatedAt = time.Now()
+
+	if err := s.Repo.UpdateBooth(booth); err != nil {
+		return err
+	}
+
+	// Create notification for all members in the store
+	membersResp, err := s.UserService.GetMemberFromStore(originalStoreId)
+	if err != nil || membersResp == nil {
+		return nil // ไม่ต้อง return error เพื่อให้ reject สำเร็จแม้แจ้งเตือนล้มเหลว
+	}
+
+	title := "ปฏิเสธรับบูธ"
+	message := "ร้านของคุณได้ปฏิเสธการรับบูธนี้"
+
+	for _, user := range membersResp.Users {
+		_, _ = s.NotificationService.CreateNotification(requests.CreateNotificationRequest{
+			Title:   title,
+			Message: message,
+			UserId:  &user.Id,
+			Type:    "ReadOnly",
+		})
 	}
 
 	return nil

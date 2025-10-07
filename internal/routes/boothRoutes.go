@@ -16,4 +16,6 @@ func BoothRoutes(app *fiber.App, boothHandler *handlers.BoothHandler) {
 
 	api.Post("/assign", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.AssignBoothToStore)
 	api.Post("/accept", middleware.AuthRequired, boothHandler.AcceptBooth)
+	api.Post("/reject", middleware.AuthRequired, boothHandler.RejectBooth)
+	api.Get("/store/:storeId", middleware.AuthRequired, boothHandler.GetBoothsByStoreId)
 }
