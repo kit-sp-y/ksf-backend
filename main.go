@@ -4,6 +4,7 @@ import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/configs"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/migration"
 	"github.com/joho/godotenv"
+	"github.com/robfig/cron/v3"
 	"log"
 	"os"
 )
@@ -15,6 +16,12 @@ func main() {
 	}
 
 	db := configs.InitDatabase()
+	boothService := configs.CreateBoothService(db)
+	c := cron.New()
+	c.AddFunc("* * * * *", func() {
+		_ = boothService.CancelExpiredPendingBooths()
+	})
+	c.Start()
 	migration.AutoMigrate(db)
 	migration.Seed(db)
 	app := configs.SetupServer(db)
