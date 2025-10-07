@@ -118,9 +118,10 @@ func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
 	if err != nil || membersResp == nil {
 		return err
 	}
+	
 
 	title := "ยืนยันสิทธิ์ในการรับบูธ"
-	message := fmt.Sprintf("ร้านของคุณได้รับบูธ %s กรุณายืนยันภายในระยะเวลา 3 วัน หากไม่ยืนยันจะถูกตัดสิทธิ์ในการรับบูธ", booth.Name)
+	message := fmt.Sprintf("ร้านของคุณได้รับบูธ %s กรุณายืนยันภายในระยะเวลา 3 นาที(dev) หากไม่ยืนยันจะถูกตัดสิทธิ์ในการรับบูธ", booth.Name)
 
 	for _, user := range membersResp.Users {
 		_, err := s.NotificationService.CreateNotification(requests.CreateNotificationRequest{
