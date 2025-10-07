@@ -1,8 +1,8 @@
 package handlers
 
 import (
-	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -11,24 +11,24 @@ type UserHandler struct {
 }
 
 func (h *UserHandler) ChangeProfile(c *fiber.Ctx) error {
-	var req requests.ChangeProfileRequest 
+	var req requests.ChangeProfileRequest
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
 	}
 	id, ok := c.Locals("userID").(string)
 	if !ok {
-    return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-        "error": "id not found in context",
-    })
-}
-	
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			"error": "id not found in context",
+		})
+	}
+
 	err := h.Service.ChangeProfile(id, req.ImageURL)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-	
+
 	return c.JSON(fiber.Map{
-		"message":   "Upload successful",
+		"message": "Upload successful",
 	})
 }
 
@@ -45,7 +45,7 @@ func (h *UserHandler) GetMemberFromStore(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
-		"users":         res.Users,
+		"users": res.Users,
 	})
 }
 
@@ -66,7 +66,7 @@ func (h *UserHandler) AddUserToStore(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(fiber.Map{
-		"message": "Add user to store successful",
+		"message": "Send invite to user successful",
 	})
 }
 
@@ -84,4 +84,26 @@ func (h *UserHandler) RemoveMemberfromStore(c *fiber.Ctx) error {
 	})
 }
 
-	
+func (h *UserHandler) AcceptStoreInvite(c *fiber.Ctx) error {
+	storeID := c.Params("id")
+	if storeID == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+
+	var req struct {
+		UserId string `json:"user_id"`
+	}
+	if err := c.BodyParser(&req); err != nil || req.UserId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "user_id is required"})
+	}
+
+	err := h.Service.AcceptStoreInvite(req.UserId, storeID)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(fiber.Map{
+		"message": "Accept store invite successful",
+	})
+}
