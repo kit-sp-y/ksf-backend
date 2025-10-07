@@ -26,7 +26,6 @@ func (h *NotificationHandler) CreateNotification(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusCreated).JSON(resp)
 }
 
-
 func (h *NotificationHandler) GetNotificationsByUserId(c *fiber.Ctx) error {
 	userId := c.Params("userId")
 	notifications, err := h.Service.GetNotificationsByUserId(userId)
@@ -34,4 +33,23 @@ func (h *NotificationHandler) GetNotificationsByUserId(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "failed to get notifications"})
 	}
 	return c.Status(fiber.StatusOK).JSON(notifications)
+}
+
+func (h *NotificationHandler) MarkAsRead(c *fiber.Ctx) error {
+	notificationId := c.Params("id")
+	if notificationId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "notification id is required",
+		})
+	}
+
+	if err := h.Service.MarkAsRead(notificationId); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Notification marked as read",
+	})
 }

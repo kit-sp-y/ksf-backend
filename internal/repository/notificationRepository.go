@@ -28,3 +28,9 @@ func (r *NotiRepository) GetNotificationsByUserId(userId string) ([]models.Notif
 	}
 	return notifications, nil
 }
+
+func (r *NotiRepository) UpdateIsRead(notificationId string, isRead bool) error {
+	return r.db.Model(&models.Notification{}).
+		Where("id = ?", notificationId).
+		Update("is_read", isRead).Error
+}

@@ -1,6 +1,8 @@
 package services
 
 import (
+	"time"
+
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
@@ -43,13 +45,18 @@ func (s *NotificationService) GetNotificationsByUserId(userId string) ([]respons
 	var resp []responses.NotificationResponse
 	for _, n := range notifications {
 		resp = append(resp, responses.NotificationResponse{
-			Id:      n.Id,
-			Message: n.Message,
-			Title:   n.Title,
-			Image:   n.Image,
-			UserId:  n.UserId,
-			IsRead:  n.IsRead,
+			Id:        n.Id,
+			CreatedAt: n.CreatedAt.Format(time.RFC3339), // แปลงเป็น string
+			Message:   n.Message,
+			Title:     n.Title,
+			Image:     n.Image,
+			UserId:    n.UserId,
+			IsRead:    n.IsRead,
 		})
 	}
 	return resp, nil
+}
+
+func (s *NotificationService) MarkAsRead(notificationId string) error {
+	return s.Repo.UpdateIsRead(notificationId, true)
 }

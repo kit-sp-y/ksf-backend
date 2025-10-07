@@ -13,4 +13,8 @@ func BoothRoutes(app *fiber.App, boothHandler *handlers.BoothHandler) {
 	api.Post("/", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.CreateBooth)
 	api.Post("/bulk", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.CreateBooths)
 	api.Delete("/delete-all", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.DeleteAllBooths)
+
+	api.Post("/assign", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.AssignBoothToStore)
+	api.Post("/accept", middleware.AuthRequired, boothHandler.AcceptBooth)
+	api.Get("/cancel-expired", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.CancelExpiredPendingBooths)
 }
