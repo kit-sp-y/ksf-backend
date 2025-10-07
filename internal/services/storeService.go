@@ -240,6 +240,7 @@ func (s *StoreService) UpdateStoreSuspension(id string, isSuspended bool, reason
 				Message: msg,
 				Title:   title,
 				UserId:  &user.Id,
+				Type:    "ReadOnly",
 			}
 			if s.NotificationService != nil {
 				_, _ = s.NotificationService.CreateNotification(notiReq)

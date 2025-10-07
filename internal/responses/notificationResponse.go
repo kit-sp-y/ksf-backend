@@ -12,4 +12,5 @@ type NotificationResponse struct {
 	IsRead    bool    `json:"isRead"`
 	Image     string  `json:"image,omitempty"`
 	UserId    *string `json:"userId,omitempty"`
+	Type      string  `json:"type"`
 }
