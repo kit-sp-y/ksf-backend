@@ -74,3 +74,12 @@ func (r *BoothRepository) GetPendingBoothsOlderThan(days int) ([]models.Booth, e
 		Find(&booths).Error
 	return booths, err
 }
+
+func (r *BoothRepository) GetPendingBoothsOlderThanMinutes(minutes int) ([]models.Booth, error) {
+    var booths []models.Booth
+    threshold := time.Now().Add(-time.Duration(minutes) * time.Minute)
+    err := r.DB.Preload("Store").
+        Where("status = ? AND updated_at < ?", models.Pending, threshold).
+        Find(&booths).Error
+    return booths, err
+}
