@@ -17,9 +17,10 @@ func CreateBoothService(db *gorm.DB) *services.BoothService {
 	storeRepo := repository.NewStoreRepository(db)
 	boothRepo := repository.NewBoothRepository(db)
 	userRepo := repository.NewUserRepository(db)
-	userService := services.NewUserService(userRepo)
+
 	notiRepo := repository.NewNotiRepository(db)
 	notificationService := services.NewNotificationService(notiRepo)
+	userService := services.NewUserService(userRepo, notificationService)
 	return services.NewBoothService(boothRepo, storeRepo, notificationService, userService)
 }
 
@@ -57,7 +58,7 @@ func SetupServer(db *gorm.DB) *fiber.App {
 
 	// User
 	userRepo := repository.NewUserRepository(db)
-	userService := services.NewUserService(userRepo)
+	userService := services.NewUserService(userRepo, notificationService)
 	userHandler := &handlers.UserHandler{Service: userService}
 	routes.UserRoutes(app, userHandler)
 

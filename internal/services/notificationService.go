@@ -52,6 +52,7 @@ func (s *NotificationService) GetNotificationsByUserId(userId string) ([]respons
 			Image:     n.Image,
 			UserId:    n.UserId,
 			IsRead:    n.IsRead,
+			Type:      string(n.Type),
 		})
 	}
 	return resp, nil

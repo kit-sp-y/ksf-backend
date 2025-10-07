@@ -4,15 +4,17 @@ import (
 	"errors"
 
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/responses"
 )
 
 type UserService struct {
-	Repo *repository.UserRepository
+	Repo                *repository.UserRepository
+	NotificationService *NotificationService
 }
 
-func NewUserService(repo *repository.UserRepository) *UserService {
-	return &UserService{Repo: repo}
+func NewUserService(repo *repository.UserRepository, notificationService *NotificationService) *UserService {
+	return &UserService{Repo: repo, NotificationService: notificationService}
 }
 
 func (s *UserService) ChangeProfile(id string, imageURL string) error {
@@ -59,20 +61,38 @@ func (s *UserService) GetMemberFromStore(storeId string) (*responses.MemberRespo
 
 func (s *UserService) AddUserToStore(storeID, email string) error {
 	user, err := s.Repo.GetUserByEmail(email)
+	if err != nil {
+		return err
+	}
 	if user.StoreId != nil {
 		return errors.New("user already in store")
 	}
-	if err != nil {
-		return err
-	}
 
-	user.StoreId = &storeID
-
-	err = s.Repo.UpdateUser(user)
-	if err != nil {
-		return err
+	// สร้าง notification เพื่อขอให้ user กดยอมรับ
+	if s.NotificationService != nil {
+		userId := user.Id
+		notiReq := requests.CreateNotificationRequest{
+			Message: "มีคำเชิญให้คุณเข้าร่วมร้านค้า กรุณากดยอมรับเพื่อเข้าร่วม",
+			Title:   "คำเชิญเข้าร่วมร้านค้า",
+			UserId:  &userId,
+			Type:    "Action",
+		}
+		_, _ = s.NotificationService.CreateNotification(notiReq)
 	}
+	// ยังไม่เพิ่ม user เข้า store จนกว่าจะกดยอมรับ
 	return nil
+}
+
+func (s *UserService) AcceptStoreInvite(userId, storeID string) error {
+	user, err := s.Repo.GetUserByID(userId)
+	if err != nil {
+		return err
+	}
+	if user.StoreId != nil {
+		return errors.New("user already in store")
+	}
+	user.StoreId = &storeID
+	return s.Repo.UpdateUser(user)
 }
 
 func (s *UserService) RemoveUserFromStore(id string) error {
