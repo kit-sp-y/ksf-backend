@@ -24,6 +24,7 @@ func (s *NotificationService) CreateNotification(req requests.CreateNotification
 		IsRead:  false,
 		UserId:  req.UserId,
 		Image:   req.Image,
+		Type:    models.TypeNoti(req.Type),
 	}
 	if req.Image != "" {
 		notification.Image = req.Image

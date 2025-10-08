@@ -121,3 +121,40 @@ func (h *BoothHandler) CancelExpiredPendingBooths(c *fiber.Ctx) error {
 		"message": "Expired booths cancelled successfully",
 	})
 }
+
+func (h *BoothHandler) GetBoothsByStoreId(c *fiber.Ctx) error {
+	storeId := c.Params("storeId")
+	if storeId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "storeId is required",
+		})
+	}
+
+	booths, err := h.Service.GetBoothsByStoreId(storeId)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "could not get booths",
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(booths)
+}
+
+func (h *BoothHandler) RejectBooth(c *fiber.Ctx) error {
+	
+	var req requests.RejectBoothRequest
+	if err := c.BodyParser(&req); err != nil || req.BoothId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "boothId is required",
+		})
+	}
+
+	if err := h.Service.RejectBooth(req.BoothId); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Booth rejected successfully",
+	})
+}
