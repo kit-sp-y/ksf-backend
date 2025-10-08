@@ -35,3 +35,9 @@ func (r *NotiRepository) UpdateIsRead(notificationId string, isRead bool) error 
 		Where("id = ?", notificationId).
 		Update("is_read", isRead).Error
 }
+
+func (r *NotiRepository) ChangeTypeToRead(notificationId string) error {
+	return r.db.Model(&models.Notification{}).
+		Where("id = ?", notificationId).
+		Update("type", "read").Error
+}

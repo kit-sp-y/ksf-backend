@@ -83,7 +83,7 @@ func (s *UserService) AddUserToStore(storeID, email string) error {
 	return nil
 }
 
-func (s *UserService) AcceptStoreInvite(userId, storeID string) error {
+func (s *UserService) AcceptStoreInvite(userId, storeID string, notificationId string) error {
 	user, err := s.Repo.GetUserByID(userId)
 	if err != nil {
 		return err
@@ -92,9 +92,35 @@ func (s *UserService) AcceptStoreInvite(userId, storeID string) error {
 		return errors.New("user already in store")
 	}
 	user.StoreId = &storeID
-	return s.Repo.UpdateUser(user)
+	if err := s.Repo.UpdateUser(user); err != nil {
+		return err
+	}
+	if s.NotificationService != nil && notificationId != "" {
+		_ = s.NotificationService.ChangeTypeToRead(notificationId)
+		notiReq := requests.CreateNotificationRequest{
+			Message: "คุณได้เข้าร่วมร้านค้าเรียบร้อยแล้ว",
+			Title:   "เข้าร่วมร้านค้าสำเร็จ",
+			UserId:  &userId,
+			Type:    "ReadOnly",
+		}
+		_, _ = s.NotificationService.CreateNotification(notiReq)
+	}
+	return nil
 }
 
+func (s *UserService) RejectStoreInvite(notificationId string, userId string) error {
+	if s.NotificationService != nil {
+		_ = s.NotificationService.ChangeTypeToRead(notificationId)
+		notiReq := requests.CreateNotificationRequest{
+			Message: "คุณได้ปฏิเสธคำเชิญเข้าร่วมร้านค้า",
+			Title:   "ปฏิเสธในการเข้าร่วมร้านค้า",
+			UserId:  &userId,
+			Type:    "ReadOnly",
+		}
+		_, _ = s.NotificationService.CreateNotification(notiReq)
+	}
+	return nil
+}
 func (s *UserService) RemoveUserFromStore(id string) error {
 	user, err := s.Repo.GetUserByStudentID(id)
 	if err != nil {

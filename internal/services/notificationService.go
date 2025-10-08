@@ -62,3 +62,7 @@ func (s *NotificationService) GetNotificationsByUserId(userId string) ([]respons
 func (s *NotificationService) MarkAsRead(notificationId string) error {
 	return s.Repo.UpdateIsRead(notificationId, true)
 }
+
+func (s *NotificationService) ChangeTypeToRead(notificationId string) error {
+	return s.Repo.ChangeTypeToRead(notificationId)
+}
