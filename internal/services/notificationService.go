@@ -25,6 +25,7 @@ func (s *NotificationService) CreateNotification(req requests.CreateNotification
 		UserId:  req.UserId,
 		Image:   req.Image,
 		Type:    models.TypeNoti(req.Type),
+		StoreId: req.StoreId,
 	}
 	if req.Image != "" {
 		notification.Image = req.Image
@@ -54,6 +55,7 @@ func (s *NotificationService) GetNotificationsByUserId(userId string) ([]respons
 			UserId:    n.UserId,
 			IsRead:    n.IsRead,
 			Type:      string(n.Type),
+			StoreId:   n.StoreId,
 		})
 	}
 	return resp, nil
