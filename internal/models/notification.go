@@ -23,6 +23,8 @@ type Notification struct {
 	Type      TypeNoti       `gorm:"not null;default:'ReadOnly'"`
 	Image     string         `json:"image,omitempty"`
 	IsRead    bool           `gorm:"not null;default:false"`
+	StoreId   *string        `json:"storeId,omitempty"`
+	Store     *Store         `gorm:"foreignKey:StoreId"`
 	UserId    *string        `json:"userId,omitempty"`
 	User      *User          `gorm:"foreignKey:UserId"`
 }

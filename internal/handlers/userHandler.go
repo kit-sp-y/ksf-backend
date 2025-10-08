@@ -110,6 +110,13 @@ func (h *UserHandler) AcceptStoreInvite(c *fiber.Ctx) error {
 }
 
 func (h *UserHandler) RejectStoreInvite(c *fiber.Ctx) error {
+	storeID := c.Params("id")
+	if storeID == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+
 	var req struct {
 		NotificationId string `json:"notification_id"`
 		UserId         string `json:"user_id"`
@@ -118,7 +125,7 @@ func (h *UserHandler) RejectStoreInvite(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "notification_id and user_id are required"})
 	}
 
-	err := h.Service.RejectStoreInvite(req.NotificationId, req.UserId)
+	err := h.Service.RejectStoreInvite(req.NotificationId, storeID, req.UserId)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
