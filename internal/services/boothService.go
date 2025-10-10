@@ -4,8 +4,6 @@ package services
 import (
 	"errors"
 	"fmt"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
@@ -29,31 +27,6 @@ func NewBoothService(repo *repository.BoothRepository, storeRepo *repository.Sto
 	}
 }
 
-func normalizeBoothName(in string) string {
-	s := strings.TrimSpace(in)
-	s = strings.TrimPrefix(s, "M-")
-	s = strings.TrimPrefix(s, "M")
-
-	if n, err := strconv.Atoi(s); err == nil {
-		return fmt.Sprintf("M%02d", n)
-	}
-
-	return "M" + s
-}
-
-func (s *BoothService) CreateBooth(req requests.CreateBoothRequest) (*models.Booth, error) {
-	name := normalizeBoothName(req.Name)
-
-	newBooth := &models.Booth{
-		Name: name,
-	}
-
-	if err := s.Repo.CreateBooth(newBooth); err != nil {
-		return nil, err
-	}
-	return newBooth, nil
-}
-
 func (s *BoothService) CreateBooths(req requests.CreateBoothsRequest) ([]*models.Booth, error) {
 	maxNum, err := s.Repo.GetMaxBoothNumber()
 	if err != nil {
@@ -63,8 +36,7 @@ func (s *BoothService) CreateBooths(req requests.CreateBoothsRequest) ([]*models
 	created := make([]*models.Booth, 0, req.Amount)
 
 	for i := 1; i <= req.Amount; i++ {
-		boothName := fmt.Sprintf("M%02d", maxNum+i)
-		boothName = normalizeBoothName(boothName)
+		boothName := fmt.Sprintf("M-%02d", maxNum+i)
 
 		newBooth := &models.Booth{
 			Name: boothName,
