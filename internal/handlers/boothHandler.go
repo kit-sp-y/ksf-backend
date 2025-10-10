@@ -140,7 +140,7 @@ func (h *BoothHandler) GetBoothsByStoreId(c *fiber.Ctx) error {
 }
 
 func (h *BoothHandler) RejectBooth(c *fiber.Ctx) error {
-	
+
 	var req requests.RejectBoothRequest
 	if err := c.BodyParser(&req); err != nil || req.BoothId == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
