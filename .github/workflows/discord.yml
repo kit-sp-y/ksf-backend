@@ -1,0 +1,157 @@
+name: Notify Discord on push & PR
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+    types:
+      [
+        opened,
+        reopened,
+        synchronize,
+        ready_for_review,
+        converted_to_draft,
+        closed,
+      ]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build Discord message
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVENT="${{ github.event_name }}"
+          REPO="${{ github.repository }}"
+          REF="${{ github.ref }}"
+
+          # Debug (ก่อนประมวลผล)
+          echo "DEBUG REF=$REF"
+          echo "DEBUG REF_NAME=${{ github.ref_name }}"
+          echo "DEBUG EVENT_PATH=$GITHUB_EVENT_PATH"
+
+          # แกะชื่อ branch/tag จาก github.ref (เสถียร)
+          if [[ "$REF" == refs/heads/* ]]; then
+            BRANCH="${REF#refs/heads/}"
+            REF_KIND="branch"
+          elif [[ "$REF" == refs/tags/* ]]; then
+            BRANCH="${REF#refs/tags/}"
+            REF_KIND="tag"
+          else
+            BRANCH="${{ github.ref_name }}"
+            REF_KIND="ref"
+          fi
+
+          if [ "$EVENT" = "push" ]; then
+            PUSHER="${{ github.event.pusher.name }}"
+            COMMIT_COUNT=$(jq -r 'if (.commits|type)=="array" then (.commits|length) else 0 end' "$GITHUB_EVENT_PATH")
+            DELETED=$(jq -r '.deleted // false' "$GITHUB_EVENT_PATH")
+
+            if [ "$DELETED" = "true" ]; then
+              CONTENT="**${PUSHER}** deleted ${REF_KIND} ${BRANCH}"
+              COMMITS_CONTENT=""
+            elif [ "$COMMIT_COUNT" -eq 0 ]; then
+              if [ "$REF_KIND" = "tag" ]; then
+                CONTENT="**${PUSHER}** pushed tag ${BRANCH}"
+              else
+                CONTENT="**${PUSHER}** pushed to ${BRANCH}"
+              fi
+              COMMITS_CONTENT=""
+            else
+              COMMITS=$(jq -r '
+                .commits
+                | map("• [" + (.id[0:7]) + "](" + .url + ") " + (.message | split("\n")[0]))
+                | join("\n")
+              ' "$GITHUB_EVENT_PATH")
+
+              if [ "$REF_KIND" = "tag" ]; then
+                CONTENT="**${PUSHER}** pushed tag ${BRANCH}"
+              else
+                CONTENT="**${PUSHER}** pushed to ${BRANCH}"
+              fi
+              COMMITS_CONTENT="${COMMITS}"
+            fi
+          else
+            # pull_request events
+            ACTION="${{ github.event.action }}"
+            PR_TITLE=$(jq -r '.pull_request.title' "$GITHUB_EVENT_PATH")
+            PR_USER=$(jq -r '.pull_request.user.login' "$GITHUB_EVENT_PATH")
+            PR_BASE=$(jq -r '.pull_request.base.ref' "$GITHUB_EVENT_PATH")
+            PR_HEAD=$(jq -r '.pull_request.head.ref' "$GITHUB_EVENT_PATH")
+            PR_NUMBER=$(jq -r '.pull_request.number' "$GITHUB_EVENT_PATH")
+            MERGED=$(jq -r '.pull_request.merged // false' "$GITHUB_EVENT_PATH")
+
+            if [ "$ACTION" = "closed" ] && [ "$MERGED" = "true" ]; then
+              STATUS="merged"
+            elif [ "$ACTION" = "closed" ]; then
+              STATUS="closed"
+            elif [ "$ACTION" = "opened" ]; then
+              STATUS="opened"
+            elif [ "$ACTION" = "synchronize" ]; then
+              STATUS="updated"
+            elif [ "$ACTION" = "ready_for_review" ]; then
+              STATUS="ready for review"
+            elif [ "$ACTION" = "converted_to_draft" ]; then
+              STATUS="converted to draft"
+            else
+              STATUS="$ACTION"
+            fi
+
+            CONTENT="**${PR_USER}** ${STATUS} PR #${PR_NUMBER}: **${PR_TITLE}**"
+            COMMITS_CONTENT="\`${PR_HEAD}\` → \`${PR_BASE}\`"
+          fi
+
+          FOOTER="Repository: ${REPO} | Event: ${EVENT}"
+
+          # Debug (หลังประมวลผล)
+          echo "DEBUG BRANCH=$BRANCH"
+          echo "DEBUG REF_KIND=$REF_KIND"
+          echo "DEBUG CONTENT=$CONTENT"
+
+          {
+            printf 'content<<EOF\n%s\nEOF\n' "${CONTENT}"
+            printf 'commits_content<<EOF\n%s\nEOF\n' "${COMMITS_CONTENT:-}"
+            printf 'footer<<EOF\n%s\nEOF\n' "${FOOTER}"
+            printf 'branch<<EOF\n%s\nEOF\n' "${BRANCH}"
+            printf 'ref_kind<<EOF\n%s\nEOF\n' "${REF_KIND}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Send to Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${DISCORD_WEBHOOK:-}" ]; then
+            echo "No DISCORD_WEBHOOK secret set. Skipping Discord notification."
+            exit 0
+          fi
+
+          jq -n \
+            --arg content "${{ steps.build.outputs.content }}" \
+            --arg commits_content "${{ steps.build.outputs.commits_content }}" \
+            --arg footer "${{ steps.build.outputs.footer }}" \
+            --arg branch "${{ steps.build.outputs.branch }}" \
+            --arg ref_kind "${{ steps.build.outputs.ref_kind }}" '
+            {
+              embeds: [{
+                title: $content,
+                description: ($commits_content // ""),
+                color: 3447003,
+                fields: [
+                  { "name": "Ref", "value": ($ref_kind + ": `" + $branch + "`"), "inline": true }
+                ],
+                footer: { text: $footer }
+              }],
+              username: "GitHub Notifications",
+              avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
+            }' \
+          | curl -sS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK"

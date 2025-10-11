@@ -22,6 +22,6 @@ type Store struct {
 
 	StoreTypeId *string    `gorm:"not null"`
 	StoreType   *StoreType `gorm:"foreignKey:StoreTypeId;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
-
+    Booth *Booth `gorm:"foreignKey:StoreId"`
 	Users []User `gorm:"foreignKey:StoreId"`
 }
