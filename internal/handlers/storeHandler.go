@@ -127,7 +127,7 @@ func (h *StoreHandler) CreateStore(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
-		"message": "ลงทะเบียนร้านค้าสำเร็จ",
+		"store_id": store.Id,
 	})
 
 }
