@@ -9,7 +9,7 @@ import (
 func BoothRoutes(app *fiber.App, boothHandler *handlers.BoothHandler) {
 	api := app.Group("/api/booths")
 
-	api.Get("/all", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.GetAllBooths)
+	api.Get("/all", middleware.AuthRequired, middleware.AllRoles(), boothHandler.GetAllBooths)
 	api.Post("/", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.CreateBooth)
 	api.Post("/bulk", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.CreateBooths)
 	api.Delete("/delete-all", middleware.AuthRequired, middleware.AdminOnly(), boothHandler.DeleteAllBooths)
