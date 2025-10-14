@@ -13,6 +13,10 @@ type UpdateStoreSuspensionRequest struct {
 	Reason      string `json:"reason"`
 }
 
+type UpdateStoreRandomedRequest struct {
+	IsRandomed bool `json:"is_randomed"`
+}
+
 type GetAllStoresRequest struct {
 	IsSuspended  *bool    `json:"is_suspended"`
 	StoreTypes   []string `json:"store_types"`
