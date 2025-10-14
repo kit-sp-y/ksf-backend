@@ -216,3 +216,33 @@ func (h *StoreHandler) UpdateStore(c *fiber.Ctx) error {
 		"message": "store updated successfully",
 	})
 }
+
+
+func (h *StoreHandler) UpdateStoreRandomed(c *fiber.Ctx) error {
+	storeId := c.Params("id")
+	if storeId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+	var req requests.UpdateStoreRandomedRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "cannot parse JSON",
+		})
+	}
+	err := h.Service.UpdateStoreRandomed(storeId, req.IsRandomed)
+	if err != nil {
+		if err.Error() == "record not found" {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"error": "store not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "internal server error",
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "store randomed status updated successfully",
+	})
+}

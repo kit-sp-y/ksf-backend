@@ -146,23 +146,35 @@ func (r *StoreRepository) UpdateStoreSuspension(id string, isSuspended bool) err
 }
 
 func (r *StoreRepository) UpdateStore(store *models.Store) error {
-    updates := map[string]interface{}{}
-    if store.Name != "" {
-        updates["name"] = store.Name
-    }
-    if store.Description != "" {
-        updates["description"] = store.Description
-    }
-    if store.ProductTypeId != nil && *store.ProductTypeId != "" {
-        updates["product_type_id"] = *store.ProductTypeId
-    }
-    if store.StoreTypeId != nil && *store.StoreTypeId != "" {
-        updates["store_type_id"] = *store.StoreTypeId
-    }
-    if store.Image != "" {
-        updates["image"] = store.Image
-    }
-    updates["updated_at"] = store.UpdatedAt
+	updates := map[string]interface{}{}
+	if store.Name != "" {
+		updates["name"] = store.Name
+	}
+	if store.Description != "" {
+		updates["description"] = store.Description
+	}
+	if store.ProductTypeId != nil && *store.ProductTypeId != "" {
+		updates["product_type_id"] = *store.ProductTypeId
+	}
+	if store.StoreTypeId != nil && *store.StoreTypeId != "" {
+		updates["store_type_id"] = *store.StoreTypeId
+	}
+	if store.Image != "" {
+		updates["image"] = store.Image
+	}
+	updates["updated_at"] = store.UpdatedAt
 
-    return r.DB.Model(&models.Store{}).Where("id = ?", store.Id).Updates(updates).Error
+	return r.DB.Model(&models.Store{}).Where("id = ?", store.Id).Updates(updates).Error
+}
+
+
+func (r *StoreRepository) UpdateStoreRandomed(id string, isRandomed bool) error {
+	result := r.DB.Model(&models.Store{}).Where("id = ?", id).Update("is_randomed", isRandomed)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
 }

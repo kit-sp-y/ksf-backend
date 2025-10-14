@@ -4,6 +4,7 @@ type StoreHaveBoothResponse struct {
 	Id          string         `json:"id"`
 	Name        string         `json:"name"`
 	IsSuspended bool           `json:"is_suspended"`
+	IsRandomed  bool           `json:"is_randomed"`
 	ProductType string         `json:"product_type"`
 	StoreType   string         `json:"store_type"`
 	Image       *string        `json:"image,omitempty"`
@@ -14,6 +15,7 @@ type StoreNoBoothResponse struct {
 	Id          string         `json:"id"`
 	Name        string         `json:"name"`
 	IsSuspended bool           `json:"is_suspended"`
+	IsRandomed  bool           `json:"is_randomed"`
 	ProductType string         `json:"product_type"`
 	StoreType   string         `json:"store_type"`
 	Image       *string        `json:"image,omitempty"`
@@ -37,6 +39,7 @@ type StoreResponse struct {
 	Location      string         `json:"location"`
 	Image         string         `json:"image"`
 	IsSuspended   bool           `json:"is_suspended"`
+	IsRandomed    bool           `json:"is_randomed"`
 	ProductTypeId *string        `json:"product_type_id"`
 	ProductType   *string        `json:"product_type,omitempty"`
 	StoreTypeId   *string        `json:"store_type_id"`
