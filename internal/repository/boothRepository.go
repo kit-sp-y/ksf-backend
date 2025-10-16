@@ -1,10 +1,9 @@
 package repository
 
 import (
+	"time"
 	"strconv"
 	"strings"
-	"time"
-
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
 	"gorm.io/gorm"
 )
@@ -26,9 +25,15 @@ func (r *BoothRepository) CreateBooth(booth *models.Booth) error {
 }
 
 func (r *BoothRepository) GetAllBooths() ([]models.Booth, error) {
-	var booths []models.Booth
-	err := r.DB.Preload("Store").Find(&booths).Error
-	return booths, err
+    var booths []models.Booth
+    err := r.DB.
+        Preload("Store", func(db *gorm.DB) *gorm.DB {
+            return db.Select("id", "name")
+        }).
+        Order("name ASC").
+        Find(&booths).Error
+
+    return booths, err
 }
 
 func (r *BoothRepository) GetMaxBoothNumber() (int, error) {
