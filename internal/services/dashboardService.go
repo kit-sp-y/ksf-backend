@@ -30,3 +30,51 @@ func (s *DashboardService) GetProductTypePercentPerStore() ([]responses.ProductT
 	}
 	return resp, nil
 }
+
+func (s *DashboardService) GetFacultyPercent() ([]responses.FacultyPercentResponse, error) {
+	result, err := s.Repo.GetFacultyPercent()
+	if err != nil {
+		return nil, err
+	}
+
+	var resp []responses.FacultyPercentResponse
+	for _, r := range result {
+		resp = append(resp, responses.FacultyPercentResponse{
+			Faculty: r.Faculty,
+			Name:    r.Name,
+			Count:   r.Count,
+			Percent: r.Percent,
+		})
+	}
+	return resp, nil
+}
+
+func (s *DashboardService) GetYearAmount() ([]responses.YearAmountResponse, error) {
+	result, err := s.Repo.GetYearAmount()
+	if err != nil {
+		return nil, err
+	}
+
+	var resp []responses.YearAmountResponse
+	for _, r := range result {
+		resp = append(resp, responses.YearAmountResponse{
+			Year:  r.Year,
+			Count: r.Count,
+		})
+	}
+	return resp, nil
+}
+
+func (s *DashboardService) GetDashboardData() (responses.DashboardDataResponse, error) {
+	result, err := s.Repo.GetDashboardData()
+	if err != nil {
+		return responses.DashboardDataResponse{}, err
+	}
+	resp := responses.DashboardDataResponse{
+		TotalStores:    result["total_stores"],
+		TotalCancelled: result["total_cancelled"],
+		TotalOutOfTime: result["total_out_of_time"],
+	}
+	return resp, nil
+}
+
