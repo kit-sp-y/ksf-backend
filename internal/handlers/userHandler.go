@@ -93,17 +93,43 @@ func (h *UserHandler) AcceptStoreInvite(c *fiber.Ctx) error {
 	}
 
 	var req struct {
-		UserId string `json:"user_id"`
+		UserId         string `json:"user_id"`
+		NotificationId string `json:"notification_id"`
 	}
-	if err := c.BodyParser(&req); err != nil || req.UserId == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "user_id is required"})
+	if err := c.BodyParser(&req); err != nil || req.UserId == "" || req.NotificationId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "user_id and notification_id are required"})
 	}
 
-	err := h.Service.AcceptStoreInvite(req.UserId, storeID)
+	err := h.Service.AcceptStoreInvite(req.UserId, storeID, req.NotificationId)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(fiber.Map{
 		"message": "Accept store invite successful",
+	})
+}
+
+func (h *UserHandler) RejectStoreInvite(c *fiber.Ctx) error {
+	storeID := c.Params("id")
+	if storeID == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "store id is required",
+		})
+	}
+
+	var req struct {
+		NotificationId string `json:"notification_id"`
+		UserId         string `json:"user_id"`
+	}
+	if err := c.BodyParser(&req); err != nil || req.NotificationId == "" || req.UserId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "notification_id and user_id are required"})
+	}
+
+	err := h.Service.RejectStoreInvite(req.NotificationId, storeID, req.UserId)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(fiber.Map{
+		"message": "Reject store invite successful",
 	})
 }

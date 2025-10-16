@@ -20,10 +20,10 @@ func CreateBoothService(db *gorm.DB) *services.BoothService {
 
 	notiRepo := repository.NewNotiRepository(db)
 	notificationService := services.NewNotificationService(notiRepo)
-	userService := services.NewUserService(userRepo, notificationService)
+	storeService := services.NewStoreService(storeRepo, notificationService, nil)
+	userService := services.NewUserService(userRepo, notificationService, storeService)
 	return services.NewBoothService(boothRepo, storeRepo, notificationService, userService)
 }
-
 func SetupServer(db *gorm.DB) *fiber.App {
 	app := fiber.New()
 	app.Use(cors.New(cors.Config{
@@ -58,7 +58,10 @@ func SetupServer(db *gorm.DB) *fiber.App {
 
 	// User
 	userRepo := repository.NewUserRepository(db)
-	userService := services.NewUserService(userRepo, notificationService)
+	// สร้าง storeRepo และ storeService ก่อน userService เพื่อแก้ dependency
+	storeRepo := repository.NewStoreRepository(db)
+	storeService := services.NewStoreService(storeRepo, notificationService, nil)
+	userService := services.NewUserService(userRepo, notificationService, storeService)
 	userHandler := &handlers.UserHandler{Service: userService}
 	routes.UserRoutes(app, userHandler)
 
@@ -75,9 +78,8 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	routes.DepartmentsRoutes(app, departmentsHandler)
 
 	// Stores
-
-	storeRepo := repository.NewStoreRepository(db)
-	storeService := services.NewStoreService(storeRepo, notificationService, userService)
+	// อัพเดต storeService ให้ใช้ userService ที่สร้างแล้ว
+	storeService.UserService = userService
 	storeHandler := handlers.NewStoreHandler(storeService)
 	routes.StoreRoutes(app, storeHandler)
 

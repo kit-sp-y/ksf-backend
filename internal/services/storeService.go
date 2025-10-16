@@ -53,6 +53,7 @@ func (s *StoreService) GetStoresHaveBooth(storeTypes []string, productTypes []st
 			Id:          store.Id,
 			Name:        store.Name,
 			IsSuspended: store.IsSuspended,
+			IsRandomed:  store.IsRandomed,
 			ProductType: productTypeName,
 			StoreType:   storeTypeName,
 			Image:       &store.Image,
@@ -80,6 +81,7 @@ func (s *StoreService) GetStoresNoBooth(storeTypes []string, productTypes []stri
 			Id:          store.Id,
 			Name:        store.Name,
 			IsSuspended: store.IsSuspended,
+			IsRandomed:  store.IsRandomed,
 			ProductType: productTypeName,
 			StoreType:   storeTypeName,
 			Image:       &store.Image,
@@ -131,6 +133,7 @@ func (s *StoreService) GetStoreById(id string) (*responses.StoreResponse, error)
 		Location:      store.Location,
 		Image:         store.Image,
 		IsSuspended:   store.IsSuspended,
+		IsRandomed:    store.IsRandomed,
 		ProductTypeId: store.ProductTypeId,
 		ProductType:   productTypeName,
 		StoreTypeId:   store.StoreTypeId,
@@ -219,6 +222,7 @@ func (s *StoreService) GetAllStores(req *requests.GetAllStoresRequest) ([]respon
 			Location:      store.Location,
 			Image:         store.Image,
 			IsSuspended:   store.IsSuspended,
+			IsRandomed:    store.IsRandomed,
 			ProductTypeId: store.ProductTypeId,
 			ProductType:   productTypeName,
 			StoreTypeId:   store.StoreTypeId,
@@ -315,4 +319,19 @@ func (s *StoreService) UpdateStore(id string, req *requests.UpdateStoreRequest) 
 	store.UpdatedAt = time.Now()
 
 	return s.Repo.UpdateStore(store)
+}
+
+func (s *StoreService) UpdateStoreRandomed(id string, isRandomed bool) error {
+	store, err := s.Repo.GetStoreById(id)
+	if err != nil {
+		return err
+	}
+	if store == nil {
+		return errors.New("record not found")
+	}
+	// ถ้าเคย random แล้ว ห้าม random ซ้ำ
+	if store.IsRandomed && isRandomed {
+		return errors.New("store has already been randomized")
+	}
+	return s.Repo.UpdateStoreRandomed(id, isRandomed)
 }

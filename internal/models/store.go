@@ -16,12 +16,13 @@ type Store struct {
 	Location    string
 	Image       string
 	IsSuspended bool `gorm:"default:false"`
+	IsRandomed  bool `gorm:"default:false" json:"is_randomed"`
 
 	ProductTypeId *string      `gorm:"not null"`
 	ProductType   *ProductType `gorm:"foreignKey:ProductTypeId;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
 
 	StoreTypeId *string    `gorm:"not null"`
 	StoreType   *StoreType `gorm:"foreignKey:StoreTypeId;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
-    Booth *Booth `gorm:"foreignKey:StoreId"`
-	Users []User `gorm:"foreignKey:StoreId"`
+	Booth       *Booth     `gorm:"foreignKey:StoreId"`
+	Users       []User     `gorm:"foreignKey:StoreId"`
 }

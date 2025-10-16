@@ -13,4 +13,5 @@ type NotificationResponse struct {
 	Image     string  `json:"image,omitempty"`
 	UserId    *string `json:"userId,omitempty"`
 	Type      string  `json:"type"`
+	StoreId   *string `json:"storeId,omitempty"`
 }
