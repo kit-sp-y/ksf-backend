@@ -5,11 +5,25 @@ import (
 	"gorm.io/gorm"
 )
 
+// KeyRepositoryInterface - Interface สำหรับ Repository Pattern
+// ทำให้สามารถ mock หรือเปลี่ยน implementation ได้ง่าย
+type KeyRepositoryInterface interface {
+	GetKeys() ([]models.Key, error)
+	GetKeysUseAndNotUse() (used []models.Key, notUsed []models.Key, err error)
+	CreateKey(key *models.Key) error
+	DeleteAllKeys() error
+	DeleteKeyById(id string) error
+	FindKey(key string) (*models.Key, error)
+	ChangeKeyUsage(key string, storeID string) error
+	GetLastKey(pattern string) (*models.Key, error)
+}
+
 type KeyRepository struct {
 	DB *gorm.DB
 }
 
-func NewKeyRepository(db *gorm.DB) *KeyRepository {
+// NewKeyRepository - Factory Method สำหรับสร้าง KeyRepository
+func NewKeyRepository(db *gorm.DB) KeyRepositoryInterface {
 	return &KeyRepository{
 		DB: db,
 	}
@@ -25,6 +39,7 @@ func (r *KeyRepository) GetKeys() ([]models.Key, error) {
 	}
 	return keys, nil
 }
+
 func (r *KeyRepository) GetKeysUseAndNotUse() (used []models.Key, notUsed []models.Key, err error) {
 	if err1 := r.DB.
 		Select("id, value, is_used, is_use_by_store_id").
@@ -66,7 +81,21 @@ func (r *KeyRepository) FindKey(key string) (*models.Key, error) {
 
 func (r *KeyRepository) ChangeKeyUsage(key string, storeID string) error {
 	return r.DB.Model(&models.Key{}).Where("value = ?", key).Updates(map[string]interface{}{
-		"is_used":          true,
+		"is_used":            true,
 		"is_use_by_store_id": storeID,
 	}).Error
+}
+
+// GetLastKey - เพิ่มเมธอดใหม่สำหรับดึง key ล่าสุดตาม pattern
+func (r *KeyRepository) GetLastKey(pattern string) (*models.Key, error) {
+	var lastKey models.Key
+	err := r.DB.
+		Select("value").
+		Order("value DESC").
+		Where("value LIKE ?", pattern).
+		First(&lastKey).Error
+	if err != nil {
+		return nil, err
+	}
+	return &lastKey, nil
 }

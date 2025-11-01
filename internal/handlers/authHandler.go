@@ -23,9 +23,7 @@ type AuthHandlerInterface interface {
 }
 
 func NewAuthHandler(authService *services.AuthService) *AuthHandler {
-	return &AuthHandler{
-		Service: authService,
-	}
+	return &AuthHandler{Service: authService}
 }
 
 func (h *AuthHandler) Register(c *fiber.Ctx) error {
@@ -43,13 +41,10 @@ func (h *AuthHandler) Register(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	// ใส่ timeout กัน handler แขวนเมื่อ DB ช้า
 	ctx, cancel := context.WithTimeout(c.Context(), 5*time.Second)
 	defer cancel()
 
-	err := h.Service.Register(ctx, &req)
-	if err != nil {
-		// ถ้าเป็นเคสข้อมูลซ้ำ ให้ตอบ 409; อื่น ๆ เป็น 500
+	if err := h.Service.Register(ctx, &req); err != nil {
 		if strings.Contains(strings.ToLower(err.Error()), "already exists") {
 			return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": err.Error()})
 		}
@@ -72,54 +67,59 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	// ใช้ utility function สำหรับ set cookie
+	// ตั้ง refresh cookie + ออก CSRF cookie
 	utils.SetRefreshTokenCookie(c, refreshToken)
+	csrf := utils.SetCSRFCookie(c)
 
-	// Return user info ด้วย
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"status":       res.Status,
 		"message":      res.Message,
 		"access_token": res.AccessToken,
 		"user":         res.User,
+		"csrf":         csrf,
 	})
 }
 
 func (h *AuthHandler) RefreshToken(c *fiber.Ctx) error {
-	refreshToken := utils.GetRefreshTokenFromCookie(c)
-	if refreshToken == "" {
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-			"error": "Missing refresh token",
-		})
+	// ป้องกัน CSRF (double-submit)
+	if !utils.CheckCSRF(c) {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "forbidden"})
 	}
 
-	// ใช้ RefreshTokenWithRotation ที่มีการ blacklist และ rotate token
-	res, newRefreshToken, err := h.Service.RefreshTokenWithRotation(context.Background(), refreshToken)
+	rt := utils.GetRefreshTokenFromCookie(c)
+	if rt == "" {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Missing refresh token"})
+	}
+
+	res, newRT, err := h.Service.RefreshTokenWithRotation(context.Background(), rt)
 	if err != nil {
-		// Clear invalid cookie
-		utils.ClearRefreshTokenCookie(c)
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-			"error": err.Error(),
-		})
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid refresh"})
 	}
 
-	// Set new refresh token cookie
-	utils.SetRefreshTokenCookie(c, newRefreshToken)
+	// ออก refresh cookie ใหม่ (rotation) + ออก CSRF ใหม่
+	utils.SetRefreshTokenCookie(c, newRT)
+	newCSRF := utils.SetCSRFCookie(c)
 
-	return c.JSON(res)
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"status":       res.Status,
+		"message":      res.Message,
+		"access_token": res.AccessToken,
+		"user":         res.User,
+		"csrf":         newCSRF,
+	})
 }
 
 func (h *AuthHandler) Logout(c *fiber.Ctx) error {
-	// Get refresh token for blacklisting
-	refreshToken := utils.GetRefreshTokenFromCookie(c)
-
-	// Blacklist the refresh token server-side
-	if err := h.Service.Logout(context.Background(), refreshToken); err != nil {
-		// Log the error but don't fail the logout
-		// User experience should not be affected by server-side cleanup failures
+	// ป้องกัน CSRF
+	if !utils.CheckCSRF(c) {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "forbidden"})
 	}
 
-	// Clear refresh token cookie
+	refreshToken := utils.GetRefreshTokenFromCookie(c)
+	_ = h.Service.Logout(context.Background(), refreshToken)
+
 	utils.ClearRefreshTokenCookie(c)
+	utils.ClearCSRFCookie(c)
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"message": "Logged out successfully",

@@ -1,6 +1,8 @@
 package utils
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"os"
 	"strconv"
 	"strings"
@@ -8,6 +10,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 )
+
 
 type CookieConfig struct {
 	Name     string
@@ -20,97 +23,150 @@ type CookieConfig struct {
 	SameSite string
 }
 
-// GetCookieConfig returns cookie configuration based on environment variables
 func GetCookieConfig(name, value string, maxAge int) *CookieConfig {
-	config := &CookieConfig{
+	cfg := &CookieConfig{
 		Name:     name,
 		Value:    value,
 		MaxAge:   maxAge,
 		Path:     "/",
 		HTTPOnly: true,
 	}
+	cfg.Domain = os.Getenv("COOKIE_DOMAIN")
+	cfg.Secure = strings.ToLower(os.Getenv("COOKIE_SECURE")) == "true"
 
-	config.Domain = os.Getenv("COOKIE_DOMAIN")
-	secureStr := os.Getenv("COOKIE_SECURE")
-	config.Secure = strings.ToLower(secureStr) == "true"
 	sameSite := os.Getenv("COOKIE_SAME_SITE")
 	if sameSite == "" {
-		sameSite = "Lax" // default
+		sameSite = "Lax"
 	}
-	config.SameSite = sameSite
-
-	return config
+	cfg.SameSite = sameSite
+	return cfg
 }
 
-// SetRefreshTokenCookie sets refresh token cookie with proper security
-func SetRefreshTokenCookie(c *fiber.Ctx, refreshToken string) {
-	refreshTokenExpiry := GetRefreshTokenExpiry()
-	maxAgeSeconds := int(refreshTokenExpiry.Seconds())
 
-	config := GetCookieConfig("refresh_token", refreshToken, maxAgeSeconds)
-
-	cookie := &fiber.Cookie{
-		Name:     config.Name,
-		Value:    config.Value,
-		MaxAge:   config.MaxAge,
-		Path:     config.Path,
-		Domain:   config.Domain,
-		Secure:   config.Secure,
-		HTTPOnly: config.HTTPOnly,
-		SameSite: config.SameSite,
-	}
-
-	c.Cookie(cookie)
-}
-
-// ClearRefreshTokenCookie clears refresh token cookie properly
-func ClearRefreshTokenCookie(c *fiber.Ctx) {
-	config := GetCookieConfig("refresh_token", "", -1)
-
-	cookie := &fiber.Cookie{
-		Name:     config.Name,
-		Value:    "",
-		MaxAge:   -1, // ลบ cookie
-		Path:     config.Path,
-		Domain:   config.Domain,
-		Secure:   config.Secure,
-		HTTPOnly: config.HTTPOnly,
-		SameSite: config.SameSite,
-	}
-
-	c.Cookie(cookie)
-}
-
-// GetRefreshTokenExpiry returns refresh token expiry duration from env
 func GetRefreshTokenExpiry() time.Duration {
 	days, _ := strconv.Atoi(os.Getenv("REFRESH_TOKEN_TTL_DAY"))
 	if days == 0 {
-		days = 7 // default 7 days
+		days = 7
 	}
 	return time.Duration(days) * 24 * time.Hour
 }
 
-// GetRefreshTokenFromCookie extracts refresh token from cookie
+func SetRefreshTokenCookie(c *fiber.Ctx, token string) {
+	ttl := GetRefreshTokenExpiry()
+	cfg := GetCookieConfig("refresh_token", token, int(ttl.Seconds()))
+
+	ck := &fiber.Cookie{
+		Name:     cfg.Name,
+		Value:    cfg.Value,
+		Path:     "/api/auth", // จำกัดขอบเขตเฉพาะกลุ่ม auth
+		HTTPOnly: cfg.HTTPOnly,
+		Secure:   cfg.Secure,
+		SameSite: cfg.SameSite,
+		MaxAge:   cfg.MaxAge,
+		Expires:  time.Now().Add(ttl),
+	}
+	if cfg.Domain != "" {
+		ck.Domain = cfg.Domain
+	}
+	c.Cookie(ck)
+}
+
+// ClearRefreshTokenCookie — ล้าง refresh token cookie ให้เกลี้ยง
+func ClearRefreshTokenCookie(c *fiber.Ctx) {
+	cfg := GetCookieConfig("refresh_token", "", 0)
+	c.Cookie(&fiber.Cookie{
+		Name:     cfg.Name,
+		Value:    "",
+		Path:     "/api/auth",
+		HTTPOnly: cfg.HTTPOnly,
+		Secure:   cfg.Secure,
+		SameSite: cfg.SameSite,
+		MaxAge:   0,
+		Expires:  time.Unix(0, 0),
+		Domain:   cfg.Domain,
+	})
+}
+
 func GetRefreshTokenFromCookie(c *fiber.Ctx) string {
 	return c.Cookies("refresh_token")
 }
 
-// IsProduction checks if running in production environment
+func randomCSRFToken(n int) string {
+	b := make([]byte, n)
+	_, _ = rand.Read(b)
+	return base64.RawURLEncoding.EncodeToString(b)
+}
+
+func SetCSRFCookie(c *fiber.Ctx) string {
+	ttl := GetRefreshTokenExpiry()
+	token := randomCSRFToken(16)
+
+	cfg := GetCookieConfig("csrf_token", token, int(ttl.Seconds()))
+	ck := &fiber.Cookie{
+		Name:     cfg.Name,
+		Value:    cfg.Value,
+		Path:     "/",     
+		HTTPOnly: false,   
+		Secure:   cfg.Secure,
+		SameSite: cfg.SameSite,
+		MaxAge:   cfg.MaxAge,
+		Expires:  time.Now().Add(ttl),
+	}
+	if cfg.Domain != "" {
+		ck.Domain = cfg.Domain
+	}
+	c.Cookie(ck)
+	return token
+}
+
+func ClearCSRFCookie(c *fiber.Ctx) {
+	cfg := GetCookieConfig("csrf_token", "", 0)
+	c.Cookie(&fiber.Cookie{
+		Name:     cfg.Name,
+		Value:    "",
+		Path:     "/",
+		HTTPOnly: false,
+		Secure:   cfg.Secure,
+		SameSite: cfg.SameSite,
+		MaxAge:   0,
+		Expires:  time.Unix(0, 0),
+		Domain:   cfg.Domain,
+	})
+}
+
+func GetCSRFFromCookie(c *fiber.Ctx) string {
+	return c.Cookies("csrf_token")
+}
+
+func CheckCSRF(c *fiber.Ctx) bool {
+	cookie := GetCSRFFromCookie(c)
+	header := c.Get("X-CSRF-Token")
+	if cookie == "" || header == "" {
+		return false
+	}
+	return cookie == header
+}
+
+
 func IsProduction() bool {
 	return os.Getenv("GO_ENV") == "production"
 }
 
-// IsCrossDomain checks if cross-domain is enabled
 func IsCrossDomain() bool {
-	crossDomain := os.Getenv("CROSS_DOMAIN")
-	return strings.ToLower(crossDomain) == "true"
+	return strings.ToLower(os.Getenv("CROSS_DOMAIN")) == "true"
 }
 
-// GetAllowedOrigins returns allowed origins from env
 func GetAllowedOrigins() []string {
-	origins := os.Getenv("ALLOWED_ORIGINS")
-	if origins == "" {
+	raw := os.Getenv("ALLOWED_ORIGINS")
+	if raw == "" {
 		return []string{"http://localhost:3000"}
 	}
-	return strings.Split(origins, ",")
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if t := strings.TrimSpace(p); t != "" {
+			out = append(out, t)
+		}
+	}
+	return out
 }
