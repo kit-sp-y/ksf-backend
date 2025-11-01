@@ -129,25 +129,26 @@ func (r *DashboardRepository) GetYearAmount() ([]YearAmount, error) {
 	return results, nil
 }
 
-func (r *DashboardRepository) GetDashboardData() (map[string]int, error) {
+func (r *DashboardRepository) GetTotalStores() (int, error) {
 	var totalStores int64
 	if err := r.DB.Model(&models.Store{}).Count(&totalStores).Error; err != nil {
-		return nil, err
+		return 0, err
 	}
+	return int(totalStores), nil
+}
 
+func (r *DashboardRepository) GetTotalCancelled() (int, error) {
 	var totalCancelled int64
 	if err := r.DB.Table("notifications").Where("title = ?", "ปฏิเสธรับบูธ").Count(&totalCancelled).Error; err != nil {
-		return nil, err
+		return 0, err
 	}
+	return int(totalCancelled), nil
+}
 
+func (r *DashboardRepository) GetTotalOutOfTime() (int, error) {
 	var totalOutOfTime int64
 	if err := r.DB.Table("notifications").Where("title = ?", "หมดเวลายืนยันรับบูธ").Count(&totalOutOfTime).Error; err != nil {
-		return nil, err
+		return 0, err
 	}
-
-	return map[string]int{
-		"total_stores":      int(totalStores),
-		"total_cancelled":   int(totalCancelled),
-		"total_out_of_time": int(totalOutOfTime),
-	}, nil
+	return int(totalOutOfTime), nil
 }

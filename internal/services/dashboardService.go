@@ -66,15 +66,27 @@ func (s *DashboardService) GetYearAmount() ([]responses.YearAmountResponse, erro
 }
 
 func (s *DashboardService) GetDashboardData() (responses.DashboardDataResponse, error) {
-	result, err := s.Repo.GetDashboardData()
+	// เรียก repository methods แยกกัน 3 อัน
+	totalStores, err := s.Repo.GetTotalStores()
 	if err != nil {
 		return responses.DashboardDataResponse{}, err
 	}
+
+	totalCancelled, err := s.Repo.GetTotalCancelled()
+	if err != nil {
+		return responses.DashboardDataResponse{}, err
+	}
+
+	totalOutOfTime, err := s.Repo.GetTotalOutOfTime()
+	if err != nil {
+		return responses.DashboardDataResponse{}, err
+	}
+
+	// รวมผลลัพธ์เป็น response เดียว
 	resp := responses.DashboardDataResponse{
-		TotalStores:    result["total_stores"],
-		TotalCancelled: result["total_cancelled"],
-		TotalOutOfTime: result["total_out_of_time"],
+		TotalStores:    totalStores,
+		TotalCancelled: totalCancelled,
+		TotalOutOfTime: totalOutOfTime,
 	}
 	return resp, nil
 }
-
