@@ -1,12 +1,13 @@
 package services
 
 import (
-	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
+	"time"
+
+	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/builders"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/repository"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/requests"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/responses"
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/services/mappers"
-	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
 )
 
 type ProductService struct {
@@ -42,14 +43,15 @@ func (s *ProductService) GetProductById(id string) (*responses.ProductWithStoreR
 }
 
 func (s *ProductService) CreateProduct(req *requests.ProductRequest) (*responses.ProductResponse, error) {
-	product := &models.Product{
-		Id:		  	 utils.GenerateUUID(),
-		Name:        req.Name,
-		Description: req.Description,
-		Price:       req.Price,
-		ImageURL:    req.ImageURL,
-		StoreId:     req.StoreId,
-	}
+	// ใช้ Builder Pattern สร้าง Product
+	product := builders.NewProductBuilder().
+		WithName(req.Name).
+		WithDescription(req.Description).
+		WithPrice(req.Price).
+		WithImageURL(req.ImageURL).
+		WithStoreId(req.StoreId).
+		Build()
+
 	err := s.Repo.CreateProduct(product)
 	if err != nil {
 		return nil, err
@@ -63,30 +65,47 @@ func (s *ProductService) UpdateProduct(id string, req *requests.ProductRequest) 
 		return nil, err
 	}
 
+	// เริ่มต้น Builder จาก Product เดิม
+	builder := builders.NewProductBuilder().
+		WithId(product.Id).
+		WithName(product.Name).
+		WithDescription(product.Description).
+		WithPrice(product.Price).
+		WithImageURL(product.ImageURL).
+		WithStoreId(product.StoreId).
+		WithCreatedAt(product.CreatedAt)
+
+	// อัพเดทเฉพาะฟิลด์ที่มีการเปลี่ยนแปลง
 	if req.Name != "" {
-		product.Name = req.Name
+		builder = builder.WithName(req.Name)
 	}
 	if req.Description != "" {
-		product.Description = req.Description
+		builder = builder.WithDescription(req.Description)
 	}
 	if req.Price != 0 {
-		product.Price = req.Price
+		builder = builder.WithPrice(req.Price)
 	}
 	if req.ImageURL != "" {
-		product.ImageURL = req.ImageURL
+		builder = builder.WithImageURL(req.ImageURL)
 	}
-	product.StoreId = req.StoreId
-	err = s.Repo.UpdateProduct(product)
+	if req.StoreId != nil {
+		builder = builder.WithStoreId(req.StoreId)
+	}
+
+	// สร้าง Product ที่อัพเดทแล้วพร้อมเวลาที่แก้ไข
+	updatedProduct := builder.WithUpdatedAt(time.Now()).Build()
+
+	err = s.Repo.UpdateProduct(updatedProduct)
 	if err != nil {
 		return nil, err
 	}
 	return &responses.ProductResponse{
 		Id:          id,
-		Name:        product.Name,
-		Description: product.Description,
-		Price:       product.Price,
-		ImageURL:    product.ImageURL,
-		StoreId:     product.StoreId,
+		Name:        updatedProduct.Name,
+		Description: updatedProduct.Description,
+		Price:       updatedProduct.Price,
+		ImageURL:    updatedProduct.ImageURL,
+		StoreId:     updatedProduct.StoreId,
 	}, nil
 }
 
