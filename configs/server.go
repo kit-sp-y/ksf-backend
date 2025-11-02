@@ -99,9 +99,12 @@ func SetupServer(db *gorm.DB) *fiber.App {
 	storeTypeService := services.NewStoreTypeService(&storeTypeRepo)
 	storeTypeHandler := handlers.NewStoreTypeHandler(storeTypeService)
 	routes.StoreTypeRoutes(app, storeTypeHandler)
+
+	// Key Management - ใช้ Factory Pattern และ Dependency Injection
 	keyRepo := repository.NewKeyRepository(db)
 	keyService := services.NewKeyService(keyRepo)
 	keyHandler := handlers.NewKeyHandler(keyService)
+
 	dashboardRepo := &repository.DashboardRepository{DB: db}
 	dashboardService := &services.DashboardService{Repo: dashboardRepo}
 	dashboardHandler := &handlers.DashboardHandler{Service: dashboardService}
@@ -125,7 +128,7 @@ func getAllowedOrigins() string {
 	origins := os.Getenv("ALLOWED_ORIGINS")
 	if origins == "" {
 		// Default development origins
-		return "http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173"
+		return "http://localhost:3000,http://127.0.0.1:3000"
 	}
 	return origins
 }

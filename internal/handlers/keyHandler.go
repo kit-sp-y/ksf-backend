@@ -6,11 +6,21 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-type KeyHandler struct {
-	Service *services.KeyService
+// KeyHandlerInterface - Interface สำหรับ Handler Layer
+type KeyHandlerInterface interface {
+	GetKeys(c *fiber.Ctx) error
+	GetKeysUseAndNotUse(c *fiber.Ctx) error
+	CreateKeys(c *fiber.Ctx) error
+	DeleteAllKeys(c *fiber.Ctx) error
+	DeleteKeyById(c *fiber.Ctx) error
 }
 
-func NewKeyHandler(service *services.KeyService) *KeyHandler {
+type KeyHandler struct {
+	Service services.KeyServiceInterface
+}
+
+// NewKeyHandler - Factory Method สำหรับสร้าง KeyHandler
+func NewKeyHandler(service services.KeyServiceInterface) KeyHandlerInterface {
 	return &KeyHandler{
 		Service: service,
 	}

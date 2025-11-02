@@ -7,16 +7,15 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/cors"
 )
 
-// GetCORSConfig returns CORS configuration based on environment
-func GetCORSConfig() cors.Config {
-	allowedOrigins := utils.GetAllowedOrigins()
 
+func GetCORSConfig() cors.Config {
+	allowed := utils.GetAllowedOrigins()
 	return cors.Config{
-		AllowOrigins:     strings.Join(allowedOrigins, ","),
+		AllowOrigins:     strings.Join(allowed, ","),
 		AllowMethods:     "GET,POST,PUT,DELETE,PATCH,OPTIONS",
-		AllowHeaders:     "Origin,Content-Type,Accept,Authorization,X-Requested-With",
-		AllowCredentials: true,
+		AllowHeaders:     "Origin,Content-Type,Accept,Authorization,X-Requested-With,X-CSRF-Token",
+		AllowCredentials: true,    
 		ExposeHeaders:    "Content-Length",
-		MaxAge:           86400, 
+		MaxAge:           86400,
 	}
 }

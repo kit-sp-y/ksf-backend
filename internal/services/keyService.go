@@ -11,13 +11,35 @@ import (
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/utils"
 )
 
-type KeyService struct {
-	Repo *repository.KeyRepository
+// KeyServiceInterface - Interface สำหรับ Service Layer
+type KeyServiceInterface interface {
+	GetKeys() ([]responses.KeyResponse, error)
+	GetKeysUseAndNotUse() (used []responses.KeyResponse, notUsed []responses.KeyResponse, err error)
+	CreateKeysAndReturn(amount int) ([]string, error)
+	DeleteAllKeys() error
+	DeleteKeyById(id string) error
 }
 
-func NewKeyService(repo *repository.KeyRepository) *KeyService {
+type KeyService struct {
+	Repo         repository.KeyRepositoryInterface
+	KeyGenerator utils.KeyGenerator
+}
+
+// NewKeyService - Factory Method สำหรับสร้าง KeyService
+// รับ Repository และ KeyGenerator เพื่อทำ Dependency Injection
+func NewKeyService(repo repository.KeyRepositoryInterface) KeyServiceInterface {
 	return &KeyService{
-		Repo: repo,
+		Repo:         repo,
+		KeyGenerator: utils.NewKSFKeyGenerator(), // ใช้ Factory Pattern สร้าง Generator
+	}
+}
+
+// NewKeyServiceWithGenerator - Factory Method แบบกำหนด Generator เอง
+// สำหรับกรณีที่ต้องการใช้ Generator แบบอื่น
+func NewKeyServiceWithGenerator(repo repository.KeyRepositoryInterface, generator utils.KeyGenerator) KeyServiceInterface {
+	return &KeyService{
+		Repo:         repo,
+		KeyGenerator: generator,
 	}
 }
 
@@ -45,6 +67,7 @@ func (s *KeyService) GetKeys() ([]responses.KeyResponse, error) {
 
 	return response, nil
 }
+
 func (s *KeyService) GetKeysUseAndNotUse() (used []responses.KeyResponse, notUsed []responses.KeyResponse, err error) {
 	keysUsed, keysNotUsed, repoErr := s.Repo.GetKeysUseAndNotUse()
 	if repoErr != nil {
@@ -82,17 +105,15 @@ func (s *KeyService) GetKeysUseAndNotUse() (used []responses.KeyResponse, notUse
 
 func (s *KeyService) CreateKeysAndReturn(amount int) ([]string, error) {
 	var createdKeys []string
-	var lastKey models.Key
-	err := s.Repo.DB.
-		Select("value").
-		Order("value DESC").
-		Where("value LIKE ?", "ksf-%").
-		First(&lastKey).Error
+
+	// ใช้ Repository method แทนการเข้าถึง DB โดยตรง
+	pattern := fmt.Sprintf("%s-%%", s.KeyGenerator.GetPrefix())
+	lastKey, err := s.Repo.GetLastKey(pattern)
 
 	startMid := 0
-	if err == nil {
+	if err == nil && lastKey != nil {
 		// ดึงเลขกลางจาก value เช่น "ksf-01-123456"
-		re := regexp.MustCompile(`ksf-(\d{2})-\d{6}`)
+		re := regexp.MustCompile(`\w+-(\d{2})-\d{6}`)
 		match := re.FindStringSubmatch(lastKey.Value)
 		if len(match) == 2 {
 			midInt, _ := strconv.Atoi(match[1])
@@ -100,9 +121,10 @@ func (s *KeyService) CreateKeysAndReturn(amount int) ([]string, error) {
 		}
 	}
 
+	// ใช้ Strategy Pattern - KeyGenerator สำหรับสร้าง key
 	for i := 1; i <= amount; i++ {
 		mid := fmt.Sprintf("%02d", startMid+i)
-		keyValue := utils.GenerateRandomKey(mid)
+		keyValue := s.KeyGenerator.Generate(mid)
 		key := &models.Key{
 			Value:  keyValue,
 			IsUsed: false,

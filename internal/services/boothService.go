@@ -4,8 +4,6 @@ package services
 import (
 	"errors"
 	"fmt"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/471-68-SE-Classroom/p1-final-project-backend-lnwzagogo/internal/models"
@@ -29,31 +27,6 @@ func NewBoothService(repo *repository.BoothRepository, storeRepo *repository.Sto
 	}
 }
 
-func normalizeBoothName(in string) string {
-	s := strings.TrimSpace(in)
-	s = strings.TrimPrefix(s, "M-")
-	s = strings.TrimPrefix(s, "M")
-
-	if n, err := strconv.Atoi(s); err == nil {
-		return fmt.Sprintf("M%02d", n)
-	}
-
-	return "M" + s
-}
-
-func (s *BoothService) CreateBooth(req requests.CreateBoothRequest) (*models.Booth, error) {
-	name := normalizeBoothName(req.Name)
-
-	newBooth := &models.Booth{
-		Name: name,
-	}
-
-	if err := s.Repo.CreateBooth(newBooth); err != nil {
-		return nil, err
-	}
-	return newBooth, nil
-}
-
 func (s *BoothService) CreateBooths(req requests.CreateBoothsRequest) ([]*models.Booth, error) {
 	maxNum, err := s.Repo.GetMaxBoothNumber()
 	if err != nil {
@@ -63,8 +36,7 @@ func (s *BoothService) CreateBooths(req requests.CreateBoothsRequest) ([]*models
 	created := make([]*models.Booth, 0, req.Amount)
 
 	for i := 1; i <= req.Amount; i++ {
-		boothName := fmt.Sprintf("M%02d", maxNum+i)
-		boothName = normalizeBoothName(boothName)
+		boothName := fmt.Sprintf("M-%02d", maxNum+i)
 
 		newBooth := &models.Booth{
 			Name: boothName,
@@ -92,9 +64,6 @@ func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
 	if err != nil {
 		return err
 	}
-	if booth.Status != models.Free {
-		return errors.New("booth is not available")
-	}
 
 	store, err := s.StoreRepo.GetStoreById(storeId)
 	if err != nil {
@@ -104,10 +73,10 @@ func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
 		return errors.New("store not found")
 	}
 
-	// 8.1 Update booth to pending
-	booth.Status = models.Pending
-	booth.StoreId = &storeId
-	booth.UpdatedAt = time.Now()
+	booth.InitState()
+	if err := booth.Assign(storeId); err != nil {
+		return err
+	}
 
 	if err := s.Repo.UpdateBooth(booth); err != nil {
 		return err
@@ -149,11 +118,14 @@ func (s *BoothService) CancelExpiredPendingBooths() error {
 			continue
 		}
 
-		// 9.1.1 Update booth to free
-		booth.Status = models.Free
+		// Initialize state and reject (back to free)
+		booth.InitState()
+
 		originalStoreId := *booth.StoreId
-		booth.StoreId = nil
-		booth.UpdatedAt = time.Now()
+
+		if err := booth.Reject(); err != nil {
+			continue
+		}
 
 		if err := s.Repo.UpdateBooth(&booth); err != nil {
 			return err
@@ -191,10 +163,6 @@ func (s *BoothService) AcceptBooth(boothId, storeId string) error {
 		return err
 	}
 
-	if booth.Status != models.Pending {
-		return errors.New("booth is not in pending status")
-	}
-
 	if booth.StoreId == nil || *booth.StoreId != storeId {
 		return errors.New("booth is not assigned to this store")
 	}
@@ -212,9 +180,11 @@ func (s *BoothService) AcceptBooth(boothId, storeId string) error {
 		return errors.New("store not found")
 	}
 
-	// 9.2.1 Update booth to approved
-	booth.Status = models.Approved
-	booth.UpdatedAt = time.Now()
+	// Initialize state and accept booth
+	booth.InitState()
+	if err := booth.Accept(); err != nil {
+		return err
+	}
 
 	if err := s.Repo.UpdateBooth(booth); err != nil {
 		return err
@@ -260,11 +230,13 @@ func (s *BoothService) RejectBooth(boothId string) error {
 		return errors.New("booth is not assigned to any store")
 	}
 
-	// Update booth to free
-	booth.Status = models.Free
 	originalStoreId := *booth.StoreId
-	booth.StoreId = nil
-	booth.UpdatedAt = time.Now()
+
+	// Initialize state and reject booth
+	booth.InitState()
+	if err := booth.Reject(); err != nil {
+		return err
+	}
 
 	if err := s.Repo.UpdateBooth(booth); err != nil {
 		return err
