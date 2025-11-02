@@ -22,7 +22,7 @@ type Booth struct {
 	Name      string         `json:"name"`
 	Status    Status         `json:"status" gorm:"default:'free'"`
 	StoreId   *string        `gorm:"column:store_id"`
-	Store     *Store         `gorm:"foreignKey:StoreId;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	Store     *Store         `gorm:"foreignKey:StoreId;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"store"`
 
 	// State object for State Pattern (not stored in DB)
 	state BoothState `gorm:"-"`
