@@ -6,7 +6,8 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-func KeyRoutes(app *fiber.App, keyHandler *handlers.KeyHandler) {
+// KeyRoutes - Route Configuration สำหรับ Key Feature
+func KeyRoutes(app *fiber.App, keyHandler handlers.KeyHandlerInterface) {
 	api := app.Group("/api/keys")
 
 	api.Get("/", middleware.AuthRequired, middleware.AdminOnly(), keyHandler.GetKeys)

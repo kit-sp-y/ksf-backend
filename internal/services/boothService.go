@@ -64,9 +64,6 @@ func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
 	if err != nil {
 		return err
 	}
-	if booth.Status != models.Free {
-		return errors.New("booth is not available")
-	}
 
 	store, err := s.StoreRepo.GetStoreById(storeId)
 	if err != nil {
@@ -76,10 +73,10 @@ func (s *BoothService) AssignBoothToStore(boothId, storeId string) error {
 		return errors.New("store not found")
 	}
 
-	// 8.1 Update booth to pending
-	booth.Status = models.Pending
-	booth.StoreId = &storeId
-	booth.UpdatedAt = time.Now()
+	booth.InitState()
+	if err := booth.Assign(storeId); err != nil {
+		return err
+	}
 
 	if err := s.Repo.UpdateBooth(booth); err != nil {
 		return err
@@ -121,11 +118,14 @@ func (s *BoothService) CancelExpiredPendingBooths() error {
 			continue
 		}
 
-		// 9.1.1 Update booth to free
-		booth.Status = models.Free
+		// Initialize state and reject (back to free)
+		booth.InitState()
+
 		originalStoreId := *booth.StoreId
-		booth.StoreId = nil
-		booth.UpdatedAt = time.Now()
+
+		if err := booth.Reject(); err != nil {
+			continue
+		}
 
 		if err := s.Repo.UpdateBooth(&booth); err != nil {
 			return err
@@ -163,10 +163,6 @@ func (s *BoothService) AcceptBooth(boothId, storeId string) error {
 		return err
 	}
 
-	if booth.Status != models.Pending {
-		return errors.New("booth is not in pending status")
-	}
-
 	if booth.StoreId == nil || *booth.StoreId != storeId {
 		return errors.New("booth is not assigned to this store")
 	}
@@ -184,9 +180,11 @@ func (s *BoothService) AcceptBooth(boothId, storeId string) error {
 		return errors.New("store not found")
 	}
 
-	// 9.2.1 Update booth to approved
-	booth.Status = models.Approved
-	booth.UpdatedAt = time.Now()
+	// Initialize state and accept booth
+	booth.InitState()
+	if err := booth.Accept(); err != nil {
+		return err
+	}
 
 	if err := s.Repo.UpdateBooth(booth); err != nil {
 		return err
@@ -232,11 +230,13 @@ func (s *BoothService) RejectBooth(boothId string) error {
 		return errors.New("booth is not assigned to any store")
 	}
 
-	// Update booth to free
-	booth.Status = models.Free
 	originalStoreId := *booth.StoreId
-	booth.StoreId = nil
-	booth.UpdatedAt = time.Now()
+
+	// Initialize state and reject booth
+	booth.InitState()
+	if err := booth.Reject(); err != nil {
+		return err
+	}
 
 	if err := s.Repo.UpdateBooth(booth); err != nil {
 		return err
