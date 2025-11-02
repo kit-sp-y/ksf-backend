@@ -23,24 +23,6 @@ func (h *BoothHandler) DeleteAllBooths(c *fiber.Ctx) error {
 	return c.SendStatus(fiber.StatusNoContent)
 }
 
-func (h *BoothHandler) CreateBooth(c *fiber.Ctx) error {
-	var req requests.CreateBoothRequest
-	if err := c.BodyParser(&req); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "cannot parse JSON",
-		})
-	}
-
-	booth, err := h.Service.CreateBooth(req)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": err.Error(),
-		})
-	}
-
-	return c.Status(fiber.StatusCreated).JSON(booth)
-}
-
 func (h *BoothHandler) GetAllBooths(c *fiber.Ctx) error {
 	booths, err := h.Service.GetAllBooths()
 	if err != nil {
